@@ -57,6 +57,8 @@ const topicCount = p => p.$$eval('#nav .topic-btn', a => a.length);
   ok('標題是「生物統計學習導覽 v2.1」', await p.title() === '生物統計學習導覽 v2.1', await p.title());
   ok('不連任何外部網址（含 Google Fonts）', outside.length === 0, outside.join(', ') || '無');
   ok('「← App 中心」連回首頁', await p.$eval('.home-link', a => a.getAttribute('href')) === '../../');
+  ok('歡迎頁有版權列與版本', /©Tso KY - All Rights Reserved · v2\.1/.test(await p.textContent('.welcome .copy')));
+  ok('歡迎頁註明案例數字為教學示意', /教學示意/.test(await p.textContent('.w-desc')));
 
   console.log('— 資料完整性 —');
   const data = await p.evaluate(() => ({
@@ -107,6 +109,7 @@ const topicCount = p => p.$$eval('#nav .topic-btn', a => a.length);
     await p.click('.article .related-chip[data-topic="linear"]');
     const renders = await p.evaluate(() => window.__n);
     ok('點一次相關主題只重繪一次', renders === 1, renders + ' 次');
+    ok('主題頁有版權列', !!(await p.$('.article .copy')));
   }
 
   console.log('— 搜尋 —');
@@ -133,6 +136,7 @@ const topicCount = p => p.$$eval('#nav .topic-btn', a => a.length);
   console.log('— 考試練習 —');
   {
     await p.click('#btn-quiz');
+    ok('考試首頁有版權列', !!(await p.$('.quiz-home .copy')));
     ok('切到考試模式時側欄收起', await p.$eval('#sidebar', s => getComputedStyle(s).display) === 'none');
     await p.click('[data-qid="q1"]'); await p.click('[data-opt="1"]');           // 答對
     ok('選擇題答對標綠、出現詳解', await p.$('.opt.correct') && await p.$('.explain-box'));
@@ -229,6 +233,8 @@ const topicCount = p => p.$$eval('#nav .topic-btn', a => a.length);
     ok('頂列文字沒有折成兩行', wrap.every(h => h <= 44), wrap.join(','));
     await mp.click('#nav .topic-btn[data-topic="ci"]');
     ok('主題頁沒有橫向捲動', await sw() <= 375, await sw());
+    const lastY = await mp.evaluate(() => { const ys = [...document.querySelectorAll('.article .sec, .article .pager, .article .copy')].map(e => [e.className, e.getBoundingClientRect().top]); ys.sort((x, y) => x[1] - y[1]); return ys[ys.length - 1][0]; });
+    ok('手機版版權列排在最底下（不被重新排序拉到最上面）', /copy/.test(lastY), lastY);
     await mp.screenshot({ path: path.join(OUT, 'biostat-mobile-topic.png') });
     await mp.click('#btn-quiz'); await mp.click('[data-qid="q17"]'); await mp.click('#show-ans');
     ok('生命表題目整頁沒有橫向捲動（表格在框內捲）', await sw() <= 375, await sw());

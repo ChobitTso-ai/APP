@@ -163,6 +163,7 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .qh-label{font-size:11px;color:var(--muted)}
 .reset-btn{margin-top:1.5rem;padding:7px 16px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-family:inherit;cursor:pointer;background:var(--white);color:var(--muted);transition:border-color .12s,color .12s}
 .reset-btn:hover{color:#19202e;border-color:#a0a9b2}
+.copy{order:9;margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
 
 
 /* ── article: B+C ── */
@@ -487,7 +488,7 @@ concept:`信賴區間（CI）提供點估計的精確度資訊。
 
 CI 與假設檢定的等價性：
 • 雙側 α=0.05 ↔ 95% CI 不含無效值（OR=1、差=0）
-• CI 不含無效值 ↔ p < 0.05（完全等價）
+• CI 不含無效值 ↔ p < 0.05（CI 與檢定用同一種方法時等價；例如 Wald CI 與 Fisher exact test 偶有不一致）
 
 CI 寬度取決於：① n（n↑→窄）② 資料變異（SD↑→寬）③ 信心水準
 
@@ -941,11 +942,11 @@ GEE（Generalized Estimating Equations）：
 
 ICC（組內相關係數）：
 • ICC = σ²_u/(σ²_u + σ²_ε)
-• ICC > 0.1 → 巢狀結構不可忽略
+• ICC 即使只有 0.05，群集大（m 大）時 DEFF 也可觀 → 巢狀結構不可忽略
 • Design Effect = 1 + (m−1)×ICC（忽略巢狀的 SE 低估量）`,
 formulas:[
   {l:'LMM',e:'y = Xβ + Zu + ε；u ~ N(0,G)，ε ~ N(0,R)'},
-  {l:'ICC',e:'ICC = σ²_u/(σ²_u + σ²_ε)；>0.1 = 需考慮巢狀結構'},
+  {l:'ICC',e:'ICC = σ²_u/(σ²_u + σ²_ε)；影響大小看 DEFF'},
   {l:'Design Effect',e:'DEFF = 1+(m−1)×ICC；SE_adjusted = √DEFF × SE_naive'},
 ],
 caseText:`5 個醫院各 50 位病患，測 4 個時間點 SBP（ICC = 0.15）：
@@ -977,7 +978,7 @@ pitfalls:[
 related:['logrank','cox','competing']},
 
 {id:'logrank',cat:'survival',title:'Log-rank 檢定',keys:['log-rank','Breslow','Wilcoxon','RMST','PH'],
-concept:`比較兩條或多條 KM 曲線（H₀：生存函數相等）。前提：PH 假設（曲線不交叉）。
+concept:`比較兩條或多條 KM 曲線（H₀：生存函數相等）。PH 成立（曲線不交叉）時檢定力最高；PH 不成立時檢定仍有效，但檢定力可能大降。
 
 加權 log-rank：
 • Log-rank：各時間點等權，PH 假設成立時效力最高
@@ -1268,7 +1269,7 @@ formulas:[
   {l:'傳輸權重',e:'W_transport = P(S=0|X)/P(S=1|X)'},
   {l:'G-formula',e:'E[Y(t)|target] = Σₓ E[Y|T=t,X=x]·P(X=x|target)'},
 ],
-caseText:`EMPA-REG OUTCOME（年輕心血管高風險糖尿病患）外推至台灣 CKD 糖尿病患（年齡大、腎功能差）：傳輸加權後 HR 從 0.86 調整至 0.91（95%CI:0.82–1.00，仍顯著）。`,
+caseText:`EMPA-REG OUTCOME（已有心血管疾病的第 2 型糖尿病患）外推至台灣 CKD 糖尿病患（年齡大、腎功能差）：傳輸加權後 HR 從 0.86 調整至 0.91（95%CI:0.82–1.00，上限碰到 1，已在顯著邊緣，不宜宣稱顯著）。`,
 pitfalls:[
   '目標族群共變數超出試驗樣本範圍 → 外推不可靠',
   '分布偏移極大時極端傳輸權重問題加劇（需 SIPTW 穩定化）',
@@ -1288,7 +1289,7 @@ formulas:[
 ],
 caseText:`HIV：CD4 count（被 ART 影響）又預測後續 ART 和 AIDS 發生。傳統調整時依 CD4 → collider/mediator bias。MSM + 時依 IPTW → 正確估計 ART 的邊際因果效應。`,
 pitfalls:[
-  '傳統迴歸調整時依共變數不能正確處理時依混淆（g-null paradox）',
+  '傳統迴歸調整時依共變數不能正確處理時依混淆（治療–混淆回饋 treatment-confounder feedback）',
   'SW(t) 隨追蹤時間累積可能過大，需截斷（trimming）並做敏感度分析',
 ],
 related:['iptw','reweight','clone']},
@@ -1312,7 +1313,7 @@ const QUESTIONS=[
 {id:'q11',type:'mc',topic:'生存分析',diff:'★★★',q:'以下關於 Log-rank 檢定與 RMST 分析的比較，何者正確？',opts:['Log-rank 在兩條 KM 曲線交叉時，仍有最高的統計力','RMST（Restricted Mean Survival Time）不受比例風險假設限制，KM 曲線交叉時優於 log-rank','Log-rank 的自由度（df）等於組數（k）','Log-rank 只能用於兩組比較，RMST 可用於多組'],ans:1,explain:'選項 B 正確。RMST 計算 KM 曲線到特定時間點 τ 的面積（平均存活時間），不依賴 PH 假設，在曲線交叉時比 log-rank 更有效力。Log-rank 在 PH 假設違反時正負貢獻相互抵消，效力大幅下降。選項 C 錯：log-rank df = 組數−1（兩組 df=1）。'},
 {id:'q12',type:'mc',topic:'因果推論',diff:'★★★',q:'差異中差異（DiD）分析在以下哪種情境下，因果估計最可能有偏差？',opts:['治療組和對照組的樣本數相差很大（比例約 3:1）','政策實施前，治療組的結果趨勢就已經在上升，而對照組保持平穩','政策僅在部分地區實施（地理性差異）','結果變數為比例（0 到 1 之間），而非連續型'],ans:1,explain:'選項 B 正確。DiD 的核心假設是「平行趨勢」：若政策未實施，兩組結果趨勢會是平行的。若政策前治療組就有上升趨勢（而對照組沒有），政策後的差異無法全部歸因於政策，DiD 估計量有偏差。事件研究（event study）設計可視覺化政策前各時期的趨勢差異。'},
 {id:'q13',type:'mc',topic:'因果推論',diff:'★★★',q:'邊際結構模型（MSM）使用時依 IPTW 的核心理由是？',opts:['傳統迴歸在調整時依共變數 L 時，可能阻斷因果路徑或製造碰撞偏差，使效應估計失準','IPTW 可以消除未測量混淆因子的影響','MSM 不需要任何統計模型假設，直接估計邊際效應','時依 IPTW 的估計效率一定高於傳統 Cox 迴歸'],ans:0,explain:'選項 A 正確。時依混淆結構：T(t-1)→L(t)→T(t)→Y，L 同時是 mediator 和 confounder。傳統 Cox 調整 L → 阻斷 T→L→Y 路徑或造成 collider bias → 效應估計失準。MSM 用 IPTW 建立偽母體，在不調整 L 的前提下消除其混淆效應。選項 B 錯：IPTW 仍只能處理已測量混淆。'},
-{id:'q14',type:'mc',topic:'因果推論',diff:'★★★',q:'雙重穩健估計量（Doubly Robust Estimator）的「雙重穩健」性質，最精確的描述是？',opts:['只要樣本數夠大（n → ∞），任何模型誤設都可以被糾正','只要結果模型和傾向分數模型中至少有一個是正確的，DR 估計量就是一致估計（consistent）','DR 估計量可以同時處理已測量和未測量的混淆因子','即使兩個模型都有誤設，DR 估計量仍然是無偏的（unbiased）'],ans:1,explain:'選項 B 正確：只要 m(X) 或 e(X) 中至少一個是一致估計量，DR 估計量就是 ATE 的一致估計（n→∞ 時偏差消失）。注意選項 D 錯：一致（consistent）不是無偏（unbiased）——即使一個模型正確，DR 在有限樣本下也可能有小偏差。選項 A 錯：兩個模型都錯時，DR 仍有偏差。'},
+{id:'q14',type:'mc',topic:'因果推論',diff:'★★★',q:'雙重穩健估計量（Doubly Robust Estimator）的「雙重穩健」性質，最精確的描述是？',opts:['只要樣本數夠大（n → ∞），任何模型誤設都可以被糾正','只要結果模型和傾向分數模型中至少有一個是正確的，DR 估計量就是一致估計（consistent）','DR 估計量可以同時處理已測量和未測量的混淆因子','即使兩個模型都有誤設，DR 估計量仍然是無偏的（unbiased）'],ans:1,explain:'選項 B 正確：只要 m(X) 或 e(X) 中至少一個是一致估計量，DR 估計量就是 ATE 的一致估計（n→∞ 時偏差消失）。選項 A 錯：樣本數再大也救不了模型誤設；兩個模型都錯時，DR 仍有偏差。選項 C 錯：DR 只處理已測量的混淆。選項 D 錯：兩個模型都誤設時 DR 有偏差；而且「一致」（consistent）不等於「無偏」（unbiased）——即使一個模型正確，有限樣本下仍可能有小偏差。'},
 {id:'q15',type:'mc',topic:'基礎統計',diff:'★★',q:'以下關於診斷試驗的 PPV 和 NPV，何者正確？',opts:['PPV 和 NPV 都是診斷試驗的固有屬性，不受研究族群盛行率影響','敏感度（Se）和特異度（Sp）是試驗固有屬性，而 PPV 和 NPV 會隨盛行率而改變','高特異度的試驗在任何盛行率族群中都有高 PPV','在高盛行率族群中，NPV 比在低盛行率族群中更高'],ans:1,explain:'選項 B 正確。Se 和 Sp 是試驗固有屬性（不隨盛行率改變）。PPV=Se×prev/[Se×prev+(1−Sp)(1−prev)]，含有 prev → 隨盛行率改變。選項 C 錯：即使 Sp=0.99，在 prev=0.1% 的族群 PPV 也可能只有 9%（見 HIV 篩查例子）。選項 D 錯：高盛行率時 NPV 反而降低（更多真正有病者被錯判陰性）。'},
 // ── 計算題（5題）
 {id:'q16',type:'calc',topic:'迴歸分析',diff:'★★★',
@@ -1400,18 +1401,9 @@ IRR = exp(−1.079) = 0.340
 解讀：調整年齡後，戒菸 20 年以上者死亡率僅為目前吸菸者的 34%（降低 66%）
 
 (C) 調整前後差異（0.593 vs 0.340）的解釋：
-
-年齡是強力的正向混淆因子（Positive Confounding）：
-• 戒菸 20 年以上者 → 通常年齡較大（必須活得夠長才能戒菸 20 年）
-• 目前吸菸者 → 包含年輕吸菸者，年齡分布較輕
-• 年齡越大 → 死亡率越高（獨立於吸菸狀態）
-
-未調整年齡：戒菸組因年齡較大，死亡率本來就較高。
-這部分年齡造成的「死亡率增加」抵消了戒菸的保護效應
-→ 粗率比 0.593 低估了戒菸的真實保護效益
-
-調整年齡後：在相同年齡層比較，戒菸組的死亡率優勢更明顯
-IRR 從 0.593 大幅下降至 0.340，才是戒菸本身的效應。`},
+年齡是混淆因子：戒菸 20 年以上者通常較年長，而年齡本身提高死亡率。
+未調整時，年齡造成的死亡率增加抵消了戒菸的保護效應 → 粗率比偏向 1；
+在相同年齡下比較（0.340）才是戒菸本身的效應。完整討論見第 25 題。`},
 
 {id:'q20',type:'calc',topic:'標準化與加權',diff:'★★',
 q:'比較兩城市的年齡標準化死亡率（標準人口：0-64 歲佔 70%，≥65 歲佔 30%）：\n\n城市 A：0-64 歲 100 萬人，死亡率 3.0‰；≥65 歲 20 萬人，死亡率 40.0‰\n城市 B：0-64 歲  60 萬人，死亡率 3.5‰；≥65 歲 40 萬人，死亡率 38.0‰\n\n(A) 計算兩城市粗死亡率 (B) 計算直接標準化率（DSR） (C) 說明粗率比較為何可能誤導',
@@ -1464,7 +1456,7 @@ Y = β₀ + β_group + β_age×c + β_interaction×(group×c) + ε
 q:'某研究比較免疫治療（IT）vs 化療（CT）對非小細胞肺癌的存活效益。KM 曲線在第 10 個月交叉（前期 CT 較好，後期 IT 較好）。\n\nLog-rank test：χ²(1) = 0.84，p = 0.36（不顯著）\nRMST（τ = 36 個月）：IT = 22.4 個月，CT = 19.6 個月，差異 2.8 個月（95% CI: 0.3–5.3，p = 0.029）\n\n請解釋：(A) 為何 log-rank 不顯著但 RMST 顯著？ (B) RMST 差異 2.8 個月的正確解釋 (C) 若仍要用 Cox PH 分析，應如何處理曲線交叉？',
 ans:`(A) Log-rank 不顯著但 RMST 顯著的原因：
 
-Log-rank 的前提：比例風險（PH）假設——兩組 HR 在整個追蹤期保持一致。
+Log-rank 在比例風險（PH）成立時檢定力最高；PH 不成立時檢定仍有效（型 I 錯誤正確），但檢定力可能大降。
 KM 曲線交叉 → PH 假設嚴重違反：
 • 前 10 個月：CT 優於 IT（HR < 1，CT 有利）
 • 10 個月後：IT 優於 CT（HR > 1，IT 有利）
@@ -1516,9 +1508,8 @@ ans:`本研究存在嚴重的方法學問題，結論不可靠。
 
 【正確分析方法建議】
 
-方法 1（首選）：新使用者設計 + Time-varying 暴露
-• 納入：研究前 6 個月無 statin 記錄（新使用者）
-• T₀ = 研究納入日（而非第一次服藥日）
+方法 1（首選）：時依暴露（Time-varying exposure）
+• T₀ = 世代納入日（所有人同一起點，不等「用滿 1 年」才分組）
 • 暴露：time-varying covariate（每個時間點更新是否正在使用 statin）
 • 分析：Extended Cox 模型（時依共變數）+ IPTW 校正混淆
 
@@ -1526,7 +1517,8 @@ ans:`本研究存在嚴重的方法學問題，結論不可靠。
 Sequential trial approach + IPTW 校正：每個月建立輪次試驗，IPTW 校正
 
 方法 3：活性比較劑新使用者設計
-以其他降血脂藥（如 fibrate）為活性對照（相似適應症），降低指徵混淆
+• 納入：研究前 6 個月無降血脂藥記錄的新使用者；T₀ = 第一次取藥日
+• 以其他降血脂藥（如 fibrate）為活性對照（相似適應症），降低指徵混淆
 
 結論：現有研究的 82% vs 65% 五年存活率差異，很可能大部分來自不朽時間偏差，
 而非 statins 的真實效益。研究結論在方法學修正前不成立。`},
@@ -1542,13 +1534,13 @@ ans:`此研究存在重要的統計方法問題，結論可能不可靠。
 
 統計後果：
 • 違反獨立性 → 殘差有正相關（within-cluster correlation）
-• 有效自由度被高估 → SE 系統性低估
-• t 統計量 = 3.61 被膨脹 → p 值被低估 → 偽陽性風險上升
+• OLS 的 SE 失準 → t = 3.61 與 p 值不可信
 
-量化示例（若 ICC=0.3，平均 m=2.4 胎）：
-Design Effect = 1 + (2.4−1) × 0.3 = 1.42
-SE 應調整為 √1.42 × 原始 SE = 1.19 × 原始 SE
-t 統計量調整為 3.61/1.19 = 3.03（仍顯著，但效力已下降）
+注意 SE 偏差的方向：
+• Design Effect = 1 + (m−1)×ICC 適用於「同一母親內都相同」的變數（如母親年齡、吸菸）→ OLS 低估 SE
+• 出生序位是「同一母親內會變動」的變數：調整母親層級差異後反而更精確，OLS 的 SE 可能是高估
+  （Scott & Holt, JASA 1982）
+→ 不能用 DEFF 直接把 t 打折；要用正確模型重新估計
 
 【正確的分析方法】
 
@@ -1572,7 +1564,7 @@ t=3.61（p<0.001）的結論建立在獨立性假設上，但此假設被違反�
 q:'某研究分析 Nurses\' Health Study 的吸菸與死亡率資料，比較「已戒菸 20 年以上」vs「目前吸菸者」：\n\n粗率比（Crude RR）= (1707/336,177) / (3602/420,761) = 0.593\n年齡調整後率比（Poisson 迴歸）= 0.340\n\n請解釋：(A) 為何調整前後率比差異如此之大？ (B) 多元 Poisson 迴歸如何調整混淆？ (C) 若只報告粗率比，會得出什麼錯誤結論？',
 ans:`(A) 調整前後率比差異（0.593 vs 0.340）的解釋：
 
-年齡是強力的正向混淆因子（Positive Confounding）：
+年齡是強力的混淆因子，使粗率比偏向虛無值 1（toward the null）：
 • 暴露-混淆的關聯：「已戒菸 20 年以上」者必須活得夠長才能戒菸 20 年 → 年齡較大；目前吸菸者包含年輕吸菸者
 • 混淆-結果的關聯：年齡越大 → 死亡率越高（獨立於吸菸狀態）
 
@@ -1582,7 +1574,7 @@ ans:`(A) 調整前後率比差異（0.593 vs 0.340）的解釋：
 調整年齡後：在相同年齡層比較，戒菸組的死亡率優勢更明顯
 → IRR 從 0.593 大幅下降至 0.340，才是戒菸本身的效應
 
-量化混淆貢獻：年齡解釋了約 43% 的率比差距（1 − 0.340/0.593 = 0.43）
+量化混淆程度：調整後率比較粗率比改變約 43%（change-in-estimate：1 − 0.340/0.593 = 0.43）
 
 (B) 多元 Poisson 迴歸如何調整混淆：
 Poisson 迴歸模型（加入 offset=ln 人年數）：
@@ -1600,7 +1592,7 @@ ln(死亡率) = β₀ + β_FS×(戒菸組) + β_age×年齡 + β_BMI×BMI + ⋯
 
 錯誤 1：嚴重低估戒菸的保護效應（41% vs 66%）
 錯誤 2：錯誤的政策意涵：低估戒菸介入的成本效益，可能影響戒菸政策的優先順序
-錯誤 3：如果研究中戒菸組比吸菸組年輕（相反方向），粗率比可能顯示過高保護效應（負向混淆）
+錯誤 3：如果研究中戒菸組比吸菸組年輕（相反方向），粗率比可能顯示過高保護效應（偏離虛無值，away from the null）
 
 結論：觀察性研究中，不調整混淆因子的粗率幾乎不應作為因果效應估計，
 必須進行多變數調整，並明確說明調整的變數和方法。`},
@@ -1617,6 +1609,7 @@ let selQId=null,qFilter={type:'all',topic:'all'};
 
 function saveV(){localStorage.setItem(LS_V,JSON.stringify([...visited]))}
 function saveQ(){localStorage.setItem(LS_Q,JSON.stringify(quizState))}
+const COPY='<footer class="copy">©Tso KY - All Rights Reserved · v2.1</footer>';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 // 題目／詳解：用空白對齊的表格列（一行裡有兩段以上連續空白）保留空白不折行
 function fmtQ(s){return esc(s).split('\n').map(l=>/( {2,}\S+){2,}/.test(l)?`<span class="tbl">${l}</span>`:l).join('<br>')}
@@ -1693,7 +1686,7 @@ function renderMain(){
         ${sec('concept','概念說明',`<div class="prose">${fmtText(t.concept)}</div>`,'o1')}
         ${sec('case','臨床案例',`<div class="case-block">${fmtText(t.caseText)}</div>`,'o3')}
         ${sec('related','相關主題',related?`<div class="related-grid">${related}</div>`:`<p class="empty">這個主題沒有列出相關主題。</p>`,'o5')}
-        <div class="pager o6">${prev?`<button data-topic="${prev.id}" class="pg"><small>上一個主題</small>${esc(prev.title)}</button>`:'<span></span>'}${next?`<button data-topic="${next.id}" class="pg pg-r"><small>下一個主題</small>${esc(next.title)}</button>`:''}</div>
+        <div class="pager o6">${prev?`<button data-topic="${prev.id}" class="pg"><small>上一個主題</small>${esc(prev.title)}</button>`:'<span></span>'}${next?`<button data-topic="${next.id}" class="pg pg-r"><small>下一個主題</small>${esc(next.title)}</button>`:''}</div>${COPY}
       </div>
       <aside class="rail">
         ${sec('formulas','公式',formulas,'o2')}
@@ -1713,7 +1706,7 @@ function renderWelcome(){
     return`<div class="cat-tile" data-wcat="${c.id}"><div class="ct-bar" style="background:${c.hex}"></div><div class="ct-name">${esc(c.label)}</div><div class="ct-sub">${vis}/${total} 已瀏覽</div></div>`;
   }).join('');
   const sugs=SUGGEST.map(s=>`<div class="suggest-item"><span class="suggest-tag">${esc(s.tag)}</span><div><div class="suggest-name">${esc(s.name)}</div><span class="suggest-text">${esc(s.desc)}</span></div></div>`).join('');
-  return`<div class="welcome"><div class="w-eyebrow">生物統計學習導覽</div><div class="w-title">選擇你要學習的主題</div><div class="w-desc">涵蓋 7 大分類、共 ${TOTAL} 個主題，從基礎統計（含機率論、診斷試驗、流行病學測量指標）到進階因果推論（IPTW、複製人研究、目標試驗模擬）與標準化加權。</div><div class="cat-grid">${tiles}</div><div class="suggest-box"><div class="suggest-title">進階延伸建議（可選擇性加入）</div><div class="suggest-list">${sugs}</div></div></div>`;
+  return`<div class="welcome"><div class="w-eyebrow">生物統計學習導覽</div><div class="w-title">選擇你要學習的主題</div><div class="w-desc">涵蓋 7 大分類、共 ${TOTAL} 個主題，從基礎統計（含機率論、診斷試驗、流行病學測量指標）到進階因果推論（IPTW、複製人研究、目標試驗模擬）與標準化加權。<br>臨床案例中的數字多為教學示意，並非原研究的實際結果。</div><div class="cat-grid">${tiles}</div><div class="suggest-box"><div class="suggest-title">進階延伸建議（可選擇性加入）</div><div class="suggest-list">${sugs}</div></div>${COPY}</div>`;
 }
 
 // ── QUIZ ───────────────────────────────────────────────────
@@ -1745,7 +1738,7 @@ function renderQuiz(main){
     const mc=QUESTIONS.filter(q=>q.type==='mc').length;
     const calc=QUESTIONS.filter(q=>q.type==='calc').length;
     const exp=QUESTIONS.filter(q=>q.type==='exp').length;
-    rightH=`<div class="quiz-home"><div class="qh-title">考試練習</div><div class="qh-desc">題目參照成大醫學院進階生物統計考試風格，涵蓋選擇題（觀念辨析）、計算題（步驟推導）與解釋題（研究批判）。<br><br>選擇題：點選選項後即顯示答對/錯及詳解。計算/解釋題：點選「顯示詳解」展開完整步驟。點選左側題目開始作答。</div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${mc}</div><div class="qh-label">選擇題</div></div><div class="qh-card"><div class="qh-num">${calc}</div><div class="qh-label">計算題</div></div><div class="qh-card"><div class="qh-num">${exp}</div><div class="qh-label">解釋題</div></div></div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${done}</div><div class="qh-label">已作答</div></div><div class="qh-card"><div class="qh-num">${correct}</div><div class="qh-label">答對</div></div><div class="qh-card"><div class="qh-num">${pct}%</div><div class="qh-label">選擇題正確率</div></div></div><button class="reset-btn" id="reset-quiz">重置所有作答記錄</button></div>`;
+    rightH=`<div class="quiz-home"><div class="qh-title">考試練習</div><div class="qh-desc">題目參照成大醫學院進階生物統計考試風格，涵蓋選擇題（觀念辨析）、計算題（步驟推導）與解釋題（研究批判）。<br><br>選擇題：點選選項後即顯示答對/錯及詳解。計算/解釋題：點選「顯示詳解」展開完整步驟。點選左側題目開始作答。</div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${mc}</div><div class="qh-label">選擇題</div></div><div class="qh-card"><div class="qh-num">${calc}</div><div class="qh-label">計算題</div></div><div class="qh-card"><div class="qh-num">${exp}</div><div class="qh-label">解釋題</div></div></div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${done}</div><div class="qh-label">已作答</div></div><div class="qh-card"><div class="qh-num">${correct}</div><div class="qh-label">答對</div></div><div class="qh-card"><div class="qh-num">${pct}%</div><div class="qh-label">選擇題正確率</div></div></div><button class="reset-btn" id="reset-quiz">重置所有作答記錄</button>${COPY}</div>`;
   } else {
     rightH=renderQuestion(fq);
   }

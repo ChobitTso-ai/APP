@@ -332,7 +332,7 @@ docs/SHORTLINK_SETUP.md       縮網址後端設定步驟；後端程式碼 docs
   測試 `tests/short-link.test.js` 把**真的後端**放進 Node vm＋假試算表跑，QR 用 jsQR 解回比對〔jsqr 是測試依賴，
   `run.sh` 缺了會補裝〕。速度受限於 Apps Script（每次轉址 1～3 秒、冷啟動更久），要瞬間跳轉得換付費服務）。
   `apps/biostat-guide/`（生物統計學習導覽 v2.1，2026-12-01 上架：使用者自寫的單檔 HTML，7 分類 42 主題＋25 題練習，
-  內容全在 `TOPICS`／`QUESTIONS` 兩個陣列；無外部依賴〔原本載 Google Fonts，已拿掉改用系統字型〕。
+  內容全在 `TOPICS`／`QUESTIONS` 兩個陣列；版權列＋版本號在 `COPY` 常數〔改版時與標題、程式註解一起改〕；無外部依賴〔原本載 Google Fonts，已拿掉改用系統字型〕。
   作答與瀏覽紀錄存 localStorage `biostat_v2_quiz`／`biostat_v2_vis`——**鍵名不要隨版本號改**，改了舊紀錄就讀不到。
   v2.1 修掉：選了主題後側欄點不動、分類第一次點不收合、搜尋英文標題分大小寫、選擇題正確率分母含計算題、
   生命表的空白被吃掉，以及詳解裡的數字錯誤〔生命表第 4 位小數、OR 信賴區間、樣本數進位等〕。
