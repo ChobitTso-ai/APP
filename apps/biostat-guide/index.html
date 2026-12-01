@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<script>if(localStorage.getItem('nckuh_endo_authed')!=='1')location.replace('../../');</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生物統計學習導覽 v2.1</title>
+<style>
+/* 字型：App 中心規定不連外部 CDN，所以不載 Google Fonts；
+   下面字型堆疊裡的系統字型（PingFang TC／微軟正黑體…）會直接接手。 */
+/* ── reset ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'IBM Plex Sans','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;background:#eef0f3;color:#19202e}
+:root{
+  --serif:'IBM Plex Serif','Noto Serif TC','Songti TC',Georgia,serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;
+  --bg:#eef0f3;--sb:#1c2535;--white:#fff;
+  --border:#d4d7dc;--muted:#68727f;--light:#96a0aa;
+  --accent:#1a5c4a;--accent-mid:#2d7a63;--accent-soft:#e8f3f0;
+}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── topbar ── */
+.topbar{display:flex;align-items:center;padding:0 0 0 248px;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0;height:44px}
+.mode-btn{padding:0 22px;height:100%;background:none;border:none;border-bottom:2px solid transparent;font-size:13px;font-family:inherit;cursor:pointer;color:var(--muted);margin-bottom:-1px;letter-spacing:.01em;transition:color .15s}
+.mode-btn:hover{color:#19202e}
+.mode-btn.active{color:#19202e;font-weight:500;border-bottom-color:var(--accent)}
+.home-link{margin-left:auto;padding:0 18px;font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.home-link:hover{color:#19202e}
+
+/* ── layout ── */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* ── sidebar ── */
+.sidebar{width:248px;min-width:248px;background:var(--sb);display:flex;flex-direction:column;overflow:hidden}
+.sb-top{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.app-title{font-family:var(--serif);font-size:14px;font-weight:400;color:#dde2ea;margin-bottom:12px;line-height:1.4}
+.app-title span{color:#7ab5a5}
+.search-box{position:relative}
+.search-box input{width:100%;padding:6px 10px 6px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:4px;color:#cdd3dc;font-size:12px;font-family:inherit;outline:none;transition:border-color .15s}
+.search-box input:focus{border-color:rgba(255,255,255,.2)}
+.search-box input::placeholder{color:rgba(255,255,255,.25)}
+.search-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:rgba(255,255,255,.25);pointer-events:none}
+.nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav::-webkit-scrollbar{width:3px}
+.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:3px}
+.cat-header{display:flex;align-items:center;padding:7px 14px 6px;cursor:pointer;font-size:11.5px;font-weight:400;color:#8a97ac;background:none;border:none;width:100%;text-align:left;letter-spacing:.01em;gap:0}
+.cat-header:hover{color:#b8c2d0}
+.cat-dot{display:inline-block;width:3px;height:16px;border-radius:2px;margin-right:9px;flex-shrink:0;opacity:.75}
+.cat-arrow{margin-left:auto;font-size:9px;opacity:.35;transition:transform .2s}
+.cat-arrow.open{transform:rotate(90deg)}
+.topic-btn{display:flex;align-items:center;width:100%;padding:5px 14px 5px 36px;background:none;border:none;text-align:left;font-size:12px;font-family:inherit;color:#8a97ac;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .12s;line-height:1.5}
+.topic-btn:hover{color:#cdd3dc}
+.topic-btn.active{background:rgba(26,92,74,.2);color:#a3cec4;font-weight:500;box-shadow:inset 3px 0 0 var(--accent-mid)}
+.vis-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;opacity:0;transition:opacity .15s;margin-right:6px}
+.topic-btn.visited .vis-dot{opacity:.6}
+.sb-footer{padding:9px 14px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(255,255,255,.22);display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.pb-wrap{height:2px;background:rgba(255,255,255,.07);border-radius:1px;flex:1}
+.pb{height:100%;background:var(--accent-mid);border-radius:1px;transition:width .4s}
+
+/* ── main ── */
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+.main::-webkit-scrollbar{width:5px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── welcome ── */
+.welcome{padding:2.5rem 2.75rem 3rem;max-width:680px}
+.w-eyebrow{font-size:12px;color:var(--light);margin-bottom:10px}
+.w-title{font-family:var(--serif);font-size:28px;font-weight:400;line-height:1.3;margin-bottom:14px;color:#19202e}
+.w-desc{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:2rem;max-width:560px}
+.cat-grid{display:flex;flex-direction:column;gap:0;margin-bottom:2rem;border:1px solid var(--border);border-radius:5px;overflow:hidden;background:var(--white)}
+.cat-tile{display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;border-bottom:1px solid var(--border);background:var(--white);text-align:left;transition:background .1s}
+.cat-tile:last-child{border-bottom:none}
+.cat-tile:hover{background:#f4f6f8}
+.ct-bar{width:3px;height:28px;border-radius:2px;flex-shrink:0}
+.ct-name{font-size:13.5px;font-weight:500;color:#19202e;flex:1}
+.ct-sub{font-size:12px;color:var(--light);font-variant-numeric:tabular-nums}
+.suggest-box{border:1px solid var(--border);border-radius:5px;overflow:hidden;background:var(--white)}
+.suggest-title{font-size:12px;font-weight:500;color:var(--muted);padding:11px 16px 10px;border-bottom:1px solid var(--border)}
+.suggest-list{display:flex;flex-direction:column}
+.suggest-item{display:flex;align-items:flex-start;gap:12px;padding:10px 16px;font-size:12.5px;line-height:1.55;border-bottom:1px solid var(--border)}
+.suggest-item:last-child{border-bottom:none}
+.suggest-tag{flex-shrink:0;font-size:10.5px;padding:2px 7px;border-radius:3px;background:var(--accent-soft);color:var(--accent);font-weight:500;margin-top:2px;white-space:nowrap}
+.suggest-name{color:#19202e;font-weight:500;font-size:13px;margin-bottom:2px}
+.suggest-text{color:var(--muted);font-size:12px;line-height:1.5}
+
+/* ── content ── */
+.content{padding:1.75rem 2.25rem 3rem;max-width:700px}
+.c-eyebrow{margin-bottom:10px}
+.cat-badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:3px}
+.c-title{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.35;margin-bottom:1.25rem;color:#19202e}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.tab-btn{padding:7px 14px;font-size:12.5px;font-family:inherit;background:none;border:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
+.tab-btn:hover{color:#19202e}
+.tab-btn.active{color:#19202e;font-weight:500;border-bottom-color:var(--accent)}
+.prose{font-size:14px;line-height:1.82;color:#19202e}
+.formula-table{width:100%;border-collapse:collapse;border:1px solid var(--border)}
+.formula-table tr{border-bottom:1px solid var(--border)}
+.formula-table tr:last-child{border-bottom:none}
+.fl{padding:9px 12px;color:var(--muted);width:34%;vertical-align:top;background:#f4f6f8;border-right:1px solid var(--border);font-size:12px}
+.fe{padding:9px 12px;font-family:var(--mono);font-size:12px;line-height:1.65;word-break:break-all}
+.case-block{padding:14px 16px;background:var(--white);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 4px 4px 0;font-size:13.5px;line-height:1.78}
+.pitfall-list{display:flex;flex-direction:column;gap:6px}
+.pitfall-item{padding:11px 14px;font-size:13px;line-height:1.65;background:var(--white);border:1px solid var(--border);border-left:3px solid #b83232;border-radius:0 4px 4px 0}
+.related-grid{display:flex;flex-wrap:wrap;gap:7px}
+.related-chip{padding:5px 12px;border:1px solid var(--border);border-radius:3px;font-size:12px;cursor:pointer;background:var(--white);color:var(--muted);font-family:inherit;transition:border-color .12s,color .12s}
+.related-chip:hover{color:#19202e;border-color:#a0a9b2}
+
+/* ── quiz ── */
+.quiz-wrap{display:flex;height:100%;overflow:hidden}
+.quiz-left{width:280px;min-width:280px;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:var(--white)}
+.quiz-filter{padding:12px 14px;border-bottom:1px solid var(--border)}
+.quiz-filter label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
+.quiz-filter select{width:100%;font-size:12.5px;font-family:inherit;padding:5px 8px;border:1px solid var(--border);border-radius:4px;background:var(--white);color:#19202e;margin-bottom:6px}
+.quiz-stats{padding:8px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;gap:12px;font-variant-numeric:tabular-nums}
+.stat-num{font-weight:500;color:#19202e}
+.q-list{flex:1;overflow-y:auto;padding:0}
+.q-list::-webkit-scrollbar{width:3px}
+.q-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.q-item{display:flex;align-items:flex-start;gap:8px;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s}
+.q-item:hover{background:#f4f6f8}
+.q-item.active{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.q-num{flex-shrink:0;font-size:11px;color:var(--light);min-width:20px;font-variant-numeric:tabular-nums}
+.q-preview{font-size:12px;line-height:1.5;color:#374151;flex:1}
+.tb-mc{background:var(--accent-soft);color:var(--accent);font-size:10px;padding:1px 5px;border-radius:2px;font-weight:500;flex-shrink:0}
+.tb-calc{background:#e8f0fe;color:#2d4fa0;font-size:10px;padding:1px 5px;border-radius:2px;font-weight:500;flex-shrink:0}
+.tb-exp{background:#fef3e2;color:#8a5300;font-size:10px;padding:1px 5px;border-radius:2px;font-weight:500;flex-shrink:0}
+.q-status{flex-shrink:0;width:7px;height:7px;border-radius:50%;margin-top:4px}
+.sc{background:#27ae60}.sw{background:#c0392b}.ss{background:var(--border)}
+.quiz-right{flex:1;overflow-y:auto;padding:2rem 2.5rem}
+.quiz-right::-webkit-scrollbar{width:5px}
+.quiz-right::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.q-header{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.q-text{font-family:var(--serif);font-size:17px;line-height:1.72;color:#19202e;margin-bottom:1.25rem}
+.q-sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:1.25rem;padding:10px 14px;background:#f4f6f8;border-radius:4px;border:1px solid var(--border)}
+.options{display:flex;flex-direction:column;gap:7px;margin-bottom:1.25rem}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:13.5px;line-height:1.6;background:var(--white);text-align:left;font-family:inherit;width:100%;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:#9cbfb6;background:var(--accent-soft)}
+.opt.correct{border-color:#27ae60;background:#f0faf4;color:#1a5c4a}
+.opt.wrong{border-color:#c0392b;background:#fef4f4;color:#8b1a1a}
+.opt-label{font-weight:500;flex-shrink:0;width:18px;text-align:right}
+.answer-btn{padding:7px 18px;border:1.5px solid #19202e;border-radius:4px;font-size:13px;font-family:inherit;cursor:pointer;background:none;color:#19202e;font-weight:500;margin-bottom:1rem;transition:background .12s,color .12s}
+.answer-btn:hover{background:#19202e;color:var(--white)}
+.answer-box{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:16px;font-size:13.5px;line-height:1.75;display:none}
+.answer-box.show{display:block}
+.ans-label{font-size:11px;font-weight:500;color:var(--accent);margin-bottom:8px}
+.calc-step{font-family:var(--mono);font-size:12.5px;background:#f4f6f8;padding:10px 12px;border-radius:3px;margin:10px 0;line-height:1.72;white-space:pre-wrap;overflow-x:auto}
+.tbl{white-space:pre}
+.q-text{overflow-x:auto}
+.q-text .tbl{font-family:var(--mono);font-size:14px}
+.explain-box{margin-top:1rem;padding:12px 14px;background:#fef9ed;border:1px solid #edcf7a;border-radius:4px;font-size:13px;line-height:1.72;color:#6a4a00}
+.explain-label{font-size:11px;font-weight:500;color:#9a6a00;margin-bottom:6px}
+.q-nav{display:flex;gap:10px;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+.q-nav button{padding:7px 16px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-family:inherit;cursor:pointer;background:var(--white);color:#374151;transition:background .1s}
+.q-nav button:hover{background:#f4f6f8}
+.q-nav .primary{background:#19202e;color:var(--white);border-color:#19202e}
+.q-nav .primary:hover{background:#252c3f}
+.quiz-home{padding:2.5rem;max-width:580px}
+.qh-title{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:1rem;color:#19202e}
+.qh-desc{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:1.5rem}
+.qh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.qh-card{padding:14px;border:1px solid var(--border);text-align:center;background:var(--white);border-radius:4px}
+.qh-num{font-size:24px;font-weight:400;margin-bottom:3px;font-family:var(--serif);color:#19202e;font-variant-numeric:tabular-nums}
+.qh-label{font-size:11px;color:var(--muted)}
+.reset-btn{margin-top:1.5rem;padding:7px 16px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-family:inherit;cursor:pointer;background:var(--white);color:var(--muted);transition:border-color .12s,color .12s}
+.reset-btn:hover{color:#19202e;border-color:#a0a9b2}
+.copy{order:9;margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
+
+
+/* ── article: B+C ── */
+.article{padding:1.75rem 2.25rem 4rem;max-width:1180px}
+.a-head{margin-bottom:1rem;max-width:68ch}
+.a-head .c-title{margin:8px 0 6px}
+.a-keys{font-size:12.5px;color:var(--muted);line-height:1.6}
+.sec-nav{position:sticky;top:0;z-index:4;display:flex;gap:2px;background:var(--bg);border-bottom:1px solid var(--border);margin:0 -2.25rem 1.5rem;padding:0 2.25rem;overflow-x:auto}
+.sec-nav button{padding:9px 12px;font-size:12.5px;font-family:inherit;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sec-nav button:hover{color:#19202e}
+.sec-nav button.on{color:#19202e;border-bottom-color:var(--accent);font-weight:500}
+.a-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:2.25rem;align-items:start}
+.col-main{max-width:68ch}
+.rail{position:sticky;top:52px;max-height:calc(100vh - 44px - 64px);overflow-y:auto;padding-right:4px}
+.rail::-webkit-scrollbar{width:4px}.rail::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sec{margin-bottom:2.25rem;scroll-margin-top:52px}
+.sec-h{font-family:var(--serif);font-size:17px;font-weight:500;color:#19202e;margin-bottom:.8rem;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.rail .sec{margin-bottom:1.75rem}
+.rail .sec-h{font-family:inherit;font-size:13px;font-weight:500;color:var(--muted);border-bottom:none;padding-bottom:0;margin-bottom:.6rem}
+.rail .formula-table{background:var(--white)}
+.rail .fl{width:38%;font-size:11.5px;padding:8px 10px}
+.rail .fe{font-size:11.5px;padding:8px 10px}
+.prose p,.case-block p{margin:0 0 .7rem}
+.prose ul,.case-block ul{margin:0 0 .9rem;padding-left:1.15rem}
+.prose li,.case-block li{margin-bottom:.3rem;padding-left:.15rem}
+.p-h{font-size:14.5px;font-weight:500;color:#19202e;margin:1.3rem 0 .45rem;line-height:1.5}
+.prose .p-h:first-child,.case-block .p-h:first-child{margin-top:0}
+.p-h .tag{display:inline-block;font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.case-block{font-size:13.5px}
+.pitfall-list{list-style:none;counter-reset:pf}
+.pitfall-item{counter-increment:pf;position:relative;padding-left:38px;font-size:12.5px}
+.pitfall-item::before{content:counter(pf);position:absolute;left:12px;top:11px;font-size:11px;font-weight:500;color:#b83232;font-variant-numeric:tabular-nums}
+.related-chip{display:inline-flex;align-items:center;gap:8px;color:#19202e}
+.rc-bar{width:3px;height:12px;border-radius:1px}
+.empty{font-size:13px;color:var(--light)}
+.pager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:1.25rem}
+.pg{display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:1px solid var(--border);border-radius:4px;padding:9px 14px;font-family:inherit;font-size:13px;color:#19202e;cursor:pointer;max-width:48%}
+.pg small{font-size:11px;color:var(--light)}
+.pg:hover{border-color:#a0a9b2;background:var(--white)}
+.pg-r{text-align:right;margin-left:auto}
+@media (max-width:1180px){
+  .a-grid{display:flex;flex-direction:column;gap:0}
+  .col-main,.rail{display:contents}
+  .rail{position:static;max-height:none;overflow:visible}
+  .sec,.pager{max-width:68ch;width:100%}
+  .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
+  .rail .sec-h{font-family:var(--serif);font-size:17px;color:#19202e;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:.8rem}
+  .rail .fl,.rail .fe{font-size:12px}
+}
+@media (max-width:760px){
+  .article{padding:1.25rem 1.1rem 3rem}
+  .sec-nav{margin:0 -1.1rem 1.25rem;padding:0 1.1rem;top:44px}
+}
+@media print{
+  .topbar,.sidebar,.sec-nav,.pager{display:none!important}
+  body,.layout,.main{display:block;height:auto;overflow:visible}
+  .a-grid{display:block}.rail{position:static;max-height:none;overflow:visible}
+}
+
+/* ── focus / quiz topbar / responsive ── */
+:focus-visible{outline:2px solid var(--accent-mid);outline-offset:-2px}
+body.quiz .topbar{padding-left:280px}
+@media (max-width:760px){
+  body{overflow:auto;height:auto}
+  .topbar{padding-left:0!important;position:sticky;top:0;z-index:5}
+  .mode-btn{flex:1;padding:0 8px}
+  .home-link{padding:0 10px}
+  .layout{flex-direction:column;overflow:visible}
+  .sidebar{width:100%;min-width:0;max-height:46vh}
+  .main{overflow:visible}
+  .welcome,.content{padding:1.5rem 1.1rem 2.5rem}
+  .w-title{font-size:23px}
+  .quiz-wrap{flex-direction:column;height:auto}
+  .quiz-left{width:100%;min-width:0;max-height:40vh;border-right:none;border-bottom:1px solid var(--border)}
+  .quiz-right{padding:1.5rem 1.1rem}
+  .tabs{overflow-x:auto;white-space:nowrap}
+  .fl{width:40%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="mode-btn active" id="btn-learn" onclick="switchMode('learn')">學習（42 主題）</button>
+  <button class="mode-btn" id="btn-quiz" onclick="switchMode('quiz')">考試練習（25 題）</button>
+  <a class="home-link" href="../../">← App 中心</a>
+</div>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="app-title">生物統計<span>學習導覽</span></div>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="search" type="text" placeholder="搜尋主題 / 關鍵字…">
+      </div>
+    </div>
+    <div class="nav" id="nav"></div>
+    <div class="sb-footer">
+      <span id="prog-text">0/42</span>
+      <div class="pb-wrap"><div class="pb" id="pb"></div></div>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+/* 生物統計學習導覽 v2.1（2026-12-01 併入 App 中心）
+   v2.1：登入保護、不載外部字型、← App 中心連結；
+   修正：選了主題後側欄點不動（重繪後沒重新綁定）、分類第一次點不會收合（初始化綁了兩次）、
+   搜尋英文標題要分大小寫、選擇題正確率把計算／解釋題也算進分母、計算題表格的空白被吃掉對不齊；
+   以及內容裡的計算與筆誤。
+   ⚠ 作答紀錄的 localStorage 鍵維持 biostat_v2_*，改了舊紀錄就讀不到。 */
+const CATS=[
+  {id:'foundation',label:'基礎統計',hex:'#0d9488'},
+  {id:'comparison',label:'比較分析',hex:'#2563eb'},
+  {id:'regression',label:'迴歸分析',hex:'#7c3aed'},
+  {id:'survival',label:'生存分析',hex:'#dc2626'},
+  {id:'causal',label:'因果推論',hex:'#d97706'},
+  {id:'epi',label:'進階流行病學',hex:'#db2477'},
+  {id:'standardize',label:'標準化與加權',hex:'#16a34a'},
+];
+const SUGGEST=[
+  {tag:'插補',name:'缺失資料與多重插補',desc:'MAR/MCAR/MNAR 分類、mice 套件、Rubin\'s rules 合併推論'},
+  {tag:'貝葉斯',name:'貝葉斯統計入門',desc:'Prior/Posterior、MCMC 抽樣、Stan/brms、Credible Interval'},
+  {tag:'Meta',name:'Meta-analysis 系統性回顧',desc:'Forest Plot、Cochran\'s Q、I²、Publication Bias（Egger\'s test）'},
+  {tag:'正則化',name:'LASSO / Ridge / Elastic Net',desc:'高維度共線性、λ 選取（CV）、特徵選擇 vs 收縮效果'},
+  {tag:'ML',name:'機器學習臨床預測模型',desc:'Random Forest、XGBoost、SHAP 值、C-statistic、校準曲線'},
+  {tag:'中介',name:'中介效應分析（Mediation）',desc:'Direct/Indirect Effect、Natural Effect、因果中介框架'},
+  {tag:'敏感度',name:'E-value 敏感度分析',desc:'未測量混淆的最小強度估計、VanderWeele 計算方法'},
+  {tag:'縱向',name:'縱向資料進階',desc:'Growth Curve Model、Latent Class Trajectory（LCTA）'},
+  {tag:'因果',name:'Staggered DiD 前沿',desc:'Callaway-Sant\'Anna、Sun-Abraham、Synthetic Control'},
+  {tag:'遺傳',name:'GWAS 與遺傳流行病學',desc:'FDR in genomics、Polygenic Risk Score（PRS）、MR 多效性校正'},
+];
+const TOPICS=[
+// ── 基礎統計（12個）
+{id:'descriptive',cat:'foundation',title:'描述統計',keys:['平均','中位數','標準差','IQR','偏態','CV'],
+concept:`集中趨勢（Central Tendency）
+• 算術平均數（Mean）：所有觀測值總和除以個數；對離群值敏感
+• 中位數（Median）：排序後居中的值；偏態資料更穩健
+• 眾數（Mode）：出現頻率最高的值
+• 截尾平均數（Trimmed Mean）：去除兩端 k% 後計算
+
+離散程度（Dispersion）
+• 標準差（SD）：各觀測值偏離平均數的平均距離
+• 四分位距（IQR = Q3 − Q1）：中間 50% 範圍；不受離群值影響
+• 全距（Range）：最大值 − 最小值；受離群值嚴重影響
+• 變異係數（CV = SD/Mean × 100%）：標準化的離散指標，單位無關
+
+選擇原則：常態分布 → Mean ± SD；偏態分布（如住院天數、費用）→ Median (IQR)
+
+SD vs SEM 混淆（常見錯誤）：
+• SD 描述個體間變異（描述統計用）
+• SEM = SD/√n 描述均值估計精確度（均值圖用 95% CI）
+• 期刊常誤用 SEM 縮小誤差棒，使圖形看起來更精確`,
+formulas:[
+  {l:'算術平均數',e:'x̄ = (Σxᵢ) / n'},
+  {l:'樣本標準差',e:'SD = √[ Σ(xᵢ − x̄)² / (n−1) ]　（分母 n−1 = Bessel 校正）'},
+  {l:'四分位距 IQR',e:'IQR = Q3 − Q1　（Q1=P25，Q3=P75）'},
+  {l:'變異係數 CV',e:'CV = (SD / |x̄|) × 100%　（不同單位間可比較）'},
+  {l:'偏態係數',e:'Skewness = E[(X−μ)³]/σ³　（>0 右偏，<0 左偏）'},
+],
+caseText:`【臨床場景】高血壓病患收縮壓與住院天數的摘要
+
+收縮壓（近常態分布）→ 報告 Mean ± SD：141.3 ± 18.9 mmHg
+住院天數（右偏：少數超長個案）→ 報告 Median (IQR)：4（2–9）天
+
+常見錯誤：住院天數均值 6.2 天、SD 8.1 天 → 下限 = −1.9 天（無意義！）
+這說明偏態資料用 Mean ± SD 是錯誤的。
+
+判斷資料分布：① 直方圖 ② Q-Q plot ③ Shapiro-Wilk test（n<50）`,
+pitfalls:[
+  '偏態資料（如費用、LOS）錯用 Mean ± SD → 出現負值的荒謬下限，且高估集中趨勢',
+  'SD vs SEM 混淆：表格應用 SD 描述資料分散度；均值圖用 SEM 或 95% CI',
+],
+related:['hypothesis','ci','distribution']},
+
+{id:'probability',cat:'foundation',title:'機率論基礎',keys:['機率','條件機率','Bayes','獨立','聯合機率','全機率'],
+concept:`機率論是統計推論的基礎，提供不確定性的量化框架。
+
+基本公理（Kolmogorov 三公理）：
+• 非負性：P(A) ≥ 0
+• 規範性：P(Ω) = 1
+• 可列加法性：A ∩ B = ∅ → P(A ∪ B) = P(A) + P(B)
+
+條件機率：P(A|B) = P(A ∩ B) / P(B)
+
+Bayes 定理：
+P(A|B) = P(B|A)·P(A) / P(B)
+         = P(B|A)·P(A) / [P(B|A)·P(A) + P(B|Aᶜ)·P(Aᶜ)]
+
+全機率公式：P(B) = Σᵢ P(B|Aᵢ)·P(Aᵢ)（完備事件組 {Aᵢ}）
+
+獨立事件：P(A ∩ B) = P(A)·P(B)
+
+臨床應用：
+• 診斷試驗：用 Bayes 定理從 Se/Sp 推導 PPV/NPV
+• 低盛行率族群陽性試驗的 PPV 可能很低（Bayes 定理的核心結果）`,
+formulas:[
+  {l:'條件機率',e:'P(A|B) = P(A ∩ B) / P(B)'},
+  {l:'Bayes 定理',e:'P(A|B) = P(B|A)·P(A) / [P(B|A)P(A) + P(B|Aᶜ)P(Aᶜ)]'},
+  {l:'全機率公式',e:'P(B) = Σᵢ P(B|Aᵢ)·P(Aᵢ)'},
+  {l:'獨立事件',e:'P(A∩B) = P(A)·P(B)；等價：P(A|B) = P(A)'},
+],
+caseText:`【臨床場景】HIV 篩查的 Bayes 定理
+
+盛行率 P(D) = 0.001，Se = 0.99，Sp = 0.99（FPR = 0.01）
+
+PPV = P(D|T+) = 0.99×0.001 / [0.99×0.001 + 0.01×0.999]
+     = 0.00099 / 0.01098 ≈ 9.0%
+
+解讀：即使試驗準確度極高，低盛行率族群的陽性預測值只有 9%！
+→ 大規模人群篩查需要超高特異度，因為假陽性的絕對數量龐大。`,
+pitfalls:[
+  'P(A|B) ≠ P(B|A)：Prosecutor\'s Fallacy（檢察官謬誤），醫師誤解診斷試驗的常見錯誤',
+  '低盛行率族群中，高準確度試驗仍可能有極低 PPV（Bayes 定理的核心結果）',
+],
+related:['diagnostic','hypothesis','ci']},
+
+{id:'sampling',cat:'foundation',title:'抽樣分布與 CLT',keys:['抽樣分布','CLT','中央極限定理','標準誤','SE','bootstrap'],
+concept:`中央極限定理（CLT）：
+若 X₁,...,Xₙ 為 i.i.d.，期望值 μ，變異數 σ²（有限），則：
+√n (x̄ − μ) / σ → N(0,1) as n → ∞
+
+實務意涵：
+• 無論原始分布形態，樣本均值在大樣本（n ≥ 30）下近似常態
+• 嚴重偏態可能需要 n ≥ 100
+• 二元結果（0/1）：n × min(p, 1−p) ≥ 10
+
+標準誤（Standard Error, SE）：
+• SE(x̄) = σ/√n ≈ SD/√n
+• SE ≠ SD：SD 描述個體變異；SE 描述均值估計的不確定性
+• n 增大 → SE 縮小；但 SD 不變（個體變異不因樣本增加而減少）
+
+Bootstrap（自助法）：
+• 重複有放回抽樣（B = 1000–5000 次）模擬抽樣分布
+• 估計複雜統計量（RMST、C-statistic）的 SE 和 CI，不依賴分布假設
+• 不能解決小樣本問題（B 再大也不能創造更多資訊）`,
+formulas:[
+  {l:'CLT 結論',e:'x̄ ~ N(μ, σ²/n)　（n 夠大時，不論原始分布形態）'},
+  {l:'標準誤 SE',e:'SE(x̄) = σ/√n ≈ SD/√n'},
+  {l:'均值 95% CI',e:'x̄ ± 1.96 × SE　（大樣本）；或 x̄ ± t_{n−1,0.025} × SE（小樣本）'},
+  {l:'Bootstrap SE',e:'SE_boot = SD(θ̂*₁,...,θ̂*_B)　（B 個 bootstrap 樣本統計量的標準差）'},
+],
+caseText:`Bootstrap 臨床應用：
+估計 Harrell's C-statistic 的 95% CI（無解析公式）→ Bootstrap 1000 次
+RMST 的差異的 CI → Bootstrap（或 delta method）
+
+n=30 的理由：輕度偏態（如血壓）已夠；嚴重右偏（醫療費用）可能需 n ≥ 100`,
+pitfalls:[
+  'SE = SD/√n：n 增大 SE 縮小，但 SD 不變（個體變異不因樣本增加而減少）',
+  'Bootstrap 不能解決小樣本問題，只是更好地描述已有資料的不確定性',
+],
+related:['hypothesis','ci','distribution']},
+
+{id:'samplesize',cat:'foundation',title:'樣本數計算',keys:['樣本數','power','效應量','NNT','ARR'],
+concept:`樣本數計算需要四個輸入參數：
+① 顯著水準 α（通常 0.05）→ Z_{α/2} = 1.96
+② 統計力 Power = 1 − β（通常 0.80 或 0.90）→ Z_β = 0.84 或 1.28
+③ 效應量：預期要偵測的最小有意義差距
+④ 資料變異性（σ 或基礎事件率）
+
+效應量定義：
+• 連續結果：差距 δ = μ₁ − μ₂（Cohen's d = δ/σ）
+• 二元結果：ARR = p₁ − p₂（NNT = 1/ARR，需附時間框架）
+• 生存分析：HR 或 median survival 差異
+
+常見錯誤：
+• Post-hoc power（事後用觀察效應量算 power）→ 毫無意義
+• 假設過大效應量 → 樣本數低估 → underpowered study
+• NNT 沒有附時間框架（NNT=20 in 30 days ≠ NNT=20 in 1 year）`,
+formulas:[
+  {l:'兩獨立均值',e:'n = 2(Z_{α/2}+Z_β)² × σ² / δ²　（各組，δ = μ₁−μ₂）'},
+  {l:'兩獨立比例',e:'n = (Z_{α/2}+Z_β)² × [p₁(1−p₁)+p₂(1−p₂)] / (p₁−p₂)²'},
+  {l:'生存（事件數）',e:'D = 4(Z_{α/2}+Z_β)² / [ln(HR)]²　（D = 所需事件總數）'},
+  {l:'NNT',e:'NNT = 1/ARR = 1/(p_C − p_T)　（需附時間框架）'},
+],
+caseText:`設計：α=0.05（雙側），Power=0.80，p_C=0.20，p_T=0.15（ARR=5%）
+n = (1.96+0.84)² × [0.20×0.80+0.15×0.85] / (0.05)² ≈ 902（各組；樣本數一律無條件進位）
+脫落率 10% → 各組招募 902/0.9 ≈ 1,003 人；Power=0.90 → 各組 ≈ 1,208 人`,
+pitfalls:[
+  'Post-hoc power 計算（用觀察效應量算 power）→ 毫無意義；應報告 CI 的寬度和方向',
+  'NNT 需附時間框架：「NNT=20 in 30 days」與「NNT=20 in 1 year」意義完全不同',
+],
+related:['hypothesis','ci']},
+
+{id:'distribution',cat:'foundation',title:'機率分布',keys:['常態','二項式','t分布','卡方','Poisson','CLT'],
+concept:`連續型分布：
+• 常態 N(μ,σ²)：最常見；CLT 保證大樣本均值近似常態
+• t(df)：小樣本或 σ 未知；df→∞ 趨向常態
+• F(df₁,df₂)：兩個卡方比值；ANOVA 的 F 統計量
+• χ²(df)：k 個標準常態的平方和；列聯表分析
+
+離散計數型：
+• 二項式 Bin(n,p)：n 次獨立試驗，各次成功率 p；E[X]=np，Var=np(1−p)
+• Poisson Pois(λ)：計數資料；E[X]=Var[X]=λ（關鍵假設）
+• 負二項 NegBin(r,p)：Poisson 過度離散（Var >> Mean）時替代
+
+選擇分布的原則：
+• 連續結果（血壓、BMI）→ 常態 / t
+• 二元結果（死亡/存活）→ 二項式
+• 計數結果（月急診次數）→ Poisson；若 Var >> Mean → 負二項
+• 生存時間 → 指數分布（常數 hazard）或 Weibull`,
+formulas:[
+  {l:'標準化',e:'Z = (X−μ)/σ，Z ~ N(0,1)'},
+  {l:'t 統計量',e:'t = (x̄−μ₀)/(SD/√n)，t ~ t(n−1)'},
+  {l:'Poisson 機率',e:'P(X=k) = e^(−λ) × λᵏ/k!　（E[X]=Var[X]=λ）'},
+  {l:'二項式期望值',e:'E[X] = np，Var[X] = np(1−p)'},
+],
+caseText:`Poisson 過度離散的檢查：Deviance/df >> 1 → 改用負二項迴歸。
+小樣本（n<30）不能用 Z 檢定，需用 t 分布；大樣本時 Z ≈ t。`,
+pitfalls:[
+  'Poisson 假設 Var=Mean；醫療計數資料常 Var>>Mean → 忽略此問題使 SE 低估、p 值偏小',
+  'n<30 不能用 Z 檢定；但大樣本且非嚴重偏態時 Z≈t',
+],
+related:['hypothesis','ttest','poisson']},
+
+{id:'ci',cat:'foundation',title:'信賴區間',keys:['CI','95% CI','信賴區間','precision'],
+concept:`信賴區間（CI）提供點估計的精確度資訊。
+
+正確解釋（頻率學派）：
+以此方法在相同條件下重複實驗無數次，約 95% 次所建構的 CI 會包含真實母體參數。
+注意：不是「此特定 CI 有 95% 機率包含真值」（母體參數是固定值，非隨機）。
+
+CI 與假設檢定的等價性：
+• 雙側 α=0.05 ↔ 95% CI 不含無效值（OR=1、差=0）
+• CI 不含無效值 ↔ p < 0.05（CI 與檢定用同一種方法時等價；例如 Wald CI 與 Fisher exact test 偶有不一致）
+
+CI 寬度取決於：① n（n↑→窄）② 資料變異（SD↑→寬）③ 信心水準
+
+CI 含無效值 ≠ 無效應存在；可能只是 underpowered（需看 CI 寬度和方向）`,
+formulas:[
+  {l:'均值 95% CI',e:'x̄ ± 1.96 × (SD/√n)　（大樣本）；x̄ ± t_{n−1} × SE（小樣本）'},
+  {l:'比例 95% CI',e:'p̂ ± 1.96 × √[p̂(1−p̂)/n]'},
+  {l:'OR 的 CI',e:'exp[ ln(OR) ± 1.96 × SE(ln OR) ]，SE = √(1/a+1/b+1/c+1/d)'},
+],
+caseText:`OR = 0.68（95% CI: 0.52–0.89）→ CI 不含 1 → p < 0.05，有統計顯著性
+OR = 0.75（95% CI: 0.54–1.04）→ CI 含 1 → p > 0.05，但不能說「無效」——CI 方向仍偏向保護，只是樣本不足以確認效應`,
+pitfalls:[
+  'CI 含無效值 ≠ 無效應存在；應描述 CI 的方向和寬度（不要二元化為有/無效應）',
+  '錯誤說法：「此 CI 有 95% 機率包含真值」→ 正確：「以此方法建構的 CI 有 95% 機率包含真值」',
+],
+related:['hypothesis','epimeasures']},
+
+{id:'hypothesis',cat:'foundation',title:'假設檢定',keys:['H0','p值','α','β','型I','型II','power','顯著'],
+concept:`假設檢定在「機率」框架下決定是否拒絕虛無假設（H₀）。
+
+核心邏輯：
+在 H₀ 為真的前提下，計算觀察到目前或更極端結果的機率（p 值）。
+若 p < α → 資料與 H₀ 不相容 → 拒絕 H₀。
+
+四種決策結果：
+            H₀ 為真       H₀ 為假
+拒絕 H₀     型 I 錯誤 α   正確（Power = 1−β）
+不拒絕 H₀   正確          型 II 錯誤 β
+
+p 值的正確定義：在 H₀ 成立下，觀察到此或更極端結果的機率
+不是「效應的重要性」，不是「藥物有效的機率」
+
+統計力（Power = 1−β）：在 H₁ 成立下正確拒絕 H₀ 的機率（通常設 0.80 或 0.90）`,
+formulas:[
+  {l:'p 值定義',e:'p = P(T ≥ t_obs | H₀ 為真)　（雙側：含兩個尾端）'},
+  {l:'統計力',e:'Power = 1 − β = P(拒絕 H₀ | H₁ 為真)'},
+],
+caseText:`p = 0.04 vs p = 0.06：統計證據強度差距極小，不應被「顯著/不顯著」的二元切割過度解讀。
+
+p > 0.05 不等於「無效」：可能只是統計力不足。應同時報告效應量和 95% CI，讓讀者評估效應大小和方向。`,
+pitfalls:[
+  'p 值不等於效應的重要性：大樣本下極小差距也能達顯著（p < 0.05）',
+  '統計顯著 ≠ 臨床顯著：需同時報告效應量（NNT、OR、HR）與 95% CI',
+  '多重比較：同一資料集做 K 次檢定，型 I 錯誤率 = 1 − (1−α)^K；需校正',
+],
+related:['ci','ttest','multiple_testing']},
+
+{id:'correlation',cat:'foundation',title:'相關分析',keys:['相關','Pearson','Spearman','Kendall','ICC','Bland-Altman'],
+concept:`相關分析量化兩個變數間線性（或單調）關係的強度與方向。
+
+Pearson r（積差相關係數）：
+• 前提：兩變數近似常態，線性關係；r ∈ [−1,1]；r² = 解釋變異比例
+
+Spearman rₛ（秩相關）：
+• 無母數；只需單調關係（非必須線性）
+• 適用：順序尺度、偏態連續資料
+
+ICC（組內相關係數）：
+• 評估量測者間信度（同時考慮系統性偏差，cf. Pearson r）
+• ICC > 0.75 = 良好；> 0.90 = 優秀
+
+Bland-Altman 圖：
+• 評估兩種量測方法的一致性（Agreement）≠ 相關性
+• 95% LoA = d̄ ± 1.96 × SD_d（d = 兩法差異）
+• LoA 需落在臨床可接受範圍內`,
+formulas:[
+  {l:'Pearson r',e:'r = Σ(xᵢ−x̄)(yᵢ−ȳ)/√[Σ(xᵢ−x̄)²·Σ(yᵢ−ȳ)²]'},
+  {l:'Spearman rₛ',e:'rₛ = 1 − 6Σdᵢ²/[n(n²−1)]，dᵢ = 各對秩次差'},
+  {l:'Bland-Altman LoA',e:'LoA = d̄ ± 1.96 × SD_d　（d = y₁−y₂）'},
+],
+caseText:`高 Pearson r 不代表良好一致性（Agreement）！
+若一台血壓計系統性高估 5 mmHg，r 仍可能 = 1（完美相關，但完全不一致）。
+正確方法：Bland-Altman 圖，確認 95% LoA 是否在臨床可接受範圍內（如 ±5 mmHg）。`,
+pitfalls:[
+  'r ≈ 0 代表無線性關係，但可能有非線性關係（如 U 型二次曲線）',
+  '高 Pearson r 不代表良好 Agreement（評估一致性應用 Bland-Altman）',
+  '大樣本下 r=0.1 也可達顯著，但解釋變異僅 1%（臨床意義極小）',
+],
+related:['linear','nonparametric']},
+
+{id:'diagnostic',cat:'foundation',title:'診斷試驗',keys:['敏感度','特異度','PPV','NPV','ROC','AUC','LR','likelihood ratio'],
+concept:`評估診斷試驗性能的多個指標（2×2 列聯表）：
+           D+(有病)   D−(無病)
+試驗 T+    TP         FP
+試驗 T−    FN         TN
+
+試驗固有屬性（不受盛行率影響）：
+• 敏感度 Se = TP/(TP+FN)：有病者被正確識別
+• 特異度 Sp = TN/(TN+FP)：無病者被正確識別
+• LR+ = Se/(1−Sp)（>10 = 強力陽性）
+• LR− = (1−Se)/Sp（<0.1 = 強力排除）
+
+受盛行率影響的指標：
+• PPV = TP/(TP+FP)：陽性者真正有病的機率
+• NPV = TN/(TN+FN)：陰性者真正無病的機率
+（同一試驗：急診 PPV 高，社區篩查 PPV 可能極低）
+
+ROC / AUC：
+• AUC（0.5=隨機，0.7–0.8=可接受，>0.8=良好）
+• AUC 評估判別力（discrimination），不評估校準度（calibration）`,
+formulas:[
+  {l:'Se / Sp',e:'Se = TP/(TP+FN)；Sp = TN/(TN+FP)'},
+  {l:'PPV（Bayes）',e:'PPV = Se×prev / [Se×prev + (1−Sp)×(1−prev)]'},
+  {l:'NPV（Bayes）',e:'NPV = Sp×(1−prev) / [Sp×(1−prev) + (1−Se)×prev]'},
+  {l:'LR+',e:'LR+ = Se/(1−Sp)；Post-test odds = Pre-test odds × LR'},
+],
+caseText:`COVID-19 快篩：Se=0.85，Sp=0.97
+
+社區（prev=2%）：PPV = 0.85×0.02/[0.85×0.02+0.03×0.98] = 37%
+急診（prev=25%）：PPV = 0.85×0.25/[0.85×0.25+0.03×0.75] = 90%
+
+相同試驗，社區陽性僅 37% 為真感染，急診 90% 為真感染——盛行率決定 PPV！`,
+pitfalls:[
+  'PPV/NPV 隨盛行率改變；Se/Sp/LR 才是試驗固有屬性，可跨族群比較',
+  'AUC 評估判別力（discrimination），不評估校準度（calibration）；需 calibration plot 評估後者',
+],
+related:['probability','logistic']},
+
+{id:'epimeasures',cat:'foundation',title:'流行病學測量指標',keys:['RR','OR','ARR','NNT','PAR','危險比','勝算比'],
+concept:`流行病學量化暴露與疾病關聯的指標：
+
+絕對指標（Absolute measures）：
+• 危險差 RD/ARR = p₁ − p₂
+• NNT = 1/ARR；NNH = 1/ARI
+• PAR% = (p_total − p_unexposed)/p_total × 100%
+
+相對指標（Relative measures）：
+• RR（Risk Ratio）= p₁/p₂（前瞻性研究）
+• OR（Odds Ratio）= [p₁/(1−p₁)]/[p₂/(1−p₂)]（病例對照）
+• 罕見疾病（p < 10%）：OR ≈ RR；常見疾病：OR 誇大相對危險
+
+研究設計決定可計算的指標：
+• 世代研究 → RR 和 OR 均可
+• 病例對照研究 → 只能算 OR（無法計算真實發生率）
+• 橫斷研究 → 盛行比（Prevalence Ratio）`,
+formulas:[
+  {l:'RR',e:'RR = p₁/p₂ = [a/(a+b)] / [c/(c+d)]'},
+  {l:'OR（2×2 表）',e:'OR = (a×d) / (b×c)'},
+  {l:'ARR 與 NNT',e:'ARR = p_C − p_T；NNT = 1/ARR（需附時間框架）'},
+  {l:'PAR%',e:'PAR% = Pe(RR−1)/[1+Pe(RR−1)] × 100%　（Pe = 人口暴露率）'},
+],
+caseText:`藥物 A vs 安慰劑（各 200 人）：a=25，b=175，c=40，d=160
+RR = (25/200)/(40/200) = 0.625（降低 37.5% 相對風險）
+OR = (25×160)/(175×40) = 0.571
+ARR = 7.5%；NNT = 13.3（治療 14 人預防 1 例心血管事件）`,
+pitfalls:[
+  '病例對照研究只能計算 OR，不能計算 RR（無法知道真實發生率）',
+  '常見事件時 OR 誇大效應，需用 log-binomial 迴歸直接估計 RR',
+  '報告相對指標（RR/OR）需同時報告絕對指標（ARR/NNT）',
+],
+related:['hypothesis','logistic','chisquare']},
+
+{id:'effectsize',cat:'foundation',title:'效應量與統計力',keys:['effect size','Cohen d','eta squared','omega squared','power'],
+concept:`效應量（Effect size）量化結果的實質意義，不受樣本數影響。
+
+常見效應量：
+• Cohen's d（均值差）= |μ₁−μ₂|/σ_pooled：0.2（小），0.5（中），0.8（大）
+• η²（ANOVA）= SS_B/SS_T：0.01/0.06/0.14（小/中/大）
+• ω²：偏差較小的 η² 估計（建議優先）
+• Pearson r：0.1/0.3/0.5（小/中/大）
+
+統計力（Power）的決定因素：
+Power ↑ 當：① α 增大 ② 效應量增大 ③ n 增大 ④ 資料變異減少（配對設計）
+
+大樣本下極小效應也可達顯著（p < 0.05）→ 效應量是評估臨床重要性的必要補充！`,
+formulas:[
+  {l:"Cohen's d",e:"d = |μ₁−μ₂|/σ_pooled　（0.2=小，0.5=中，0.8=大）"},
+  {l:'η²（ANOVA）',e:'η² = SS_B/SS_T；ω² = (SS_B−df_B×MS_W)/(SS_T+MS_W)（偏差較小）'},
+],
+caseText:`研究 A：n=10,000，SBP 降低 1 mmHg，p<0.001，d=0.08（極小效應）→ 統計顯著，臨床無意義
+研究 B：n=24（各組 12），SBP 降低 12 mmHg，p=0.06，d=0.81（大效應）→ 不顯著，但效應大，臨床可能重要
+
+正確做法：同時報告效應量和 95% CI，讓讀者評估臨床意義。`,
+pitfalls:[
+  '大樣本下極小效應也可達顯著（p<0.05）；效應量是評估臨床重要性的必要補充',
+  'Cohen 的效應量分類是通用準則，非臨床判斷金標準；需依領域脈絡判斷',
+],
+related:['hypothesis','ci','samplesize']},
+
+{id:'multiple_testing',cat:'foundation',title:'多重比較校正',keys:['多重比較','Bonferroni','FDR','BH','FWER','familywise'],
+concept:`多重比較問題：K 次獨立檢定（各 α=0.05）：
+K=10 → 至少一次型 I 錯誤的機率 ≈ 40%；K=20 → 64%
+
+FWER（Family-wise Error Rate）控制：
+• Bonferroni：α* = α/K（最簡單，最保守）
+• Holm（Step-down）：依 p 值排序逐步比較，比 Bonferroni 更有效率
+• 適合：確認性試驗（少數主要假設）
+
+FDR（False Discovery Rate）控制：
+• Benjamini-Hochberg（BH）：排序後 p_(k) ≤ kq/K 則拒絕
+• 允許部分型 I 錯誤，但更有效率
+• 適合：探索性研究（GWAS、基因組學、蛋白質組學）`,
+formulas:[
+  {l:'Bonferroni',e:'α* = α/K；p < α* 則顯著'},
+  {l:'Holm 程序',e:'排序 p₍₁₎≤⋯≤p₍K₎，p₍k₎ < α/(K−k+1) 則顯著（由小至大逐步）'},
+  {l:'BH FDR',e:'找最大的 k 使 p₍k₎ ≤ kq/K（q = FDR 水準），拒絕前 k 個'},
+],
+caseText:`臨床試驗：1 主要終點 + 5 次要終點 + 3 次族群分析 = 9 次比較
+不校正：型 I 錯誤率 ≈ 37%
+Bonferroni：α* = 0.05/9 = 0.0056
+FDA 指引：主要終點若唯一事先指定可不校正；次要終點和次族群需校正`,
+pitfalls:[
+  'Bonferroni 過保守（K 大時幾乎無法顯著），探索性研究改用 BH FDR',
+  '次族群分析不校正：「整體不顯著，但女性次族群顯著」→ 多重比較問題（假陽性）',
+],
+related:['hypothesis','anova','chisquare']},
+// ── 比較分析（6個）
+{id:'ttest',cat:'comparison',title:'t 檢定',keys:['t test','獨立','配對','Welch','Cohen d'],
+concept:`t 檢定比較連續型結果的均值（三種形式）：
+① 單樣本 t：樣本均值 vs 已知常數
+② 獨立雙樣本 t：等變異數→Pooled t；不等變異數→Welch's t（Satterthwaite df）
+③ 配對 t：同一受試者前後測，對差值 d 做單樣本 t
+
+前提：常態性（或大樣本）；獨立性；雙樣本需等變異數（否則用 Welch）
+效應量：Cohen's d（0.2/0.5/0.8）`,
+formulas:[
+  {l:'獨立 t（pooled）',e:'t = (x̄₁−x̄₂)/√[Sp²(1/n₁+1/n₂)]，Sp² = [(n₁−1)S₁²+(n₂−1)S₂²]/(n₁+n₂−2)'},
+  {l:'Welch t（不等變異）',e:'t = (x̄₁−x̄₂)/√(S₁²/n₁+S₂²/n₂)，df 由 Satterthwaite 公式決定'},
+  {l:'配對 t',e:"t = d̄/(S_d/√n)，df = n−1；d̄ = 各對差值的均值"},
+],
+caseText:`降壓藥前後 SBP（配對設計，n=60）：
+d̄ = −12.3 mmHg，SD_d = 18.5
+t = −12.3/(18.5/√60) = −5.15，p<0.001，Cohen's d=0.66（中大效應）`,
+pitfalls:[
+  '偏態資料 → 改無母數（Mann-Whitney/Wilcoxon）',
+  '不等變異數強行用 Pooled t → SE 失準；R 的 t.test() 預設即為 Welch',
+  '配對資料用獨立 t → 浪費統計力',
+],
+related:['nonparametric','anova','effectsize']},
+
+{id:'chisquare',cat:'comparison',title:'卡方 / Fisher / McNemar',keys:['chi-square','卡方','列聯表','Fisher','McNemar'],
+concept:`類別型資料的假設檢定：
+① Pearson χ²（獨立性）：H₀ 兩類別變數獨立；前提：期望頻率 E ≥ 5
+② Fisher Exact Test：2×2 表、小樣本（任一格 E < 5）
+③ McNemar Test：配對二元資料（同一受試者前後測）
+④ χ² 適合度（GoF）：觀察分布 vs 理論分布
+效應量：Cramér's V = √(χ²/[n×min(r−1,c−1)])`,
+formulas:[
+  {l:'χ² 統計量',e:'χ² = Σ(O−E)²/E，df = (r−1)(c−1)'},
+  {l:'期望頻率',e:'E_ij = (第 i 列總和 × 第 j 行總和)/n'},
+  {l:'McNemar',e:'χ² = (b−c)²/(b+c)，df=1；b,c = 不一致格'},
+],
+caseText:`2×2 表（治療×成功）：chi-square p=0.003 → 治療率顯著不同。若任一格 E<5 → Fisher Exact。同一批病患前後測（有無症狀）→ McNemar。`,
+pitfalls:[
+  '卡方只評估相關性，不判斷因果方向',
+  'Yates 連續校正：E ≥ 5 時多數統計學家不建議使用；小樣本直接用 Fisher',
+],
+related:['logistic','hypothesis','epimeasures']},
+
+{id:'anova',cat:'comparison',title:'ANOVA / ANCOVA',keys:['ANOVA','F檢定','ANCOVA','post-hoc','Tukey','Scheffé'],
+concept:`One-way ANOVA：比較 3+ 組連續結果均值（F = MS_B/MS_W）。
+ANCOVA：ANOVA + 連續型共變數，消除混淆、提升統計力。
+關鍵前提：平行斜率假設（共變數效應在各組相同）。
+Post-hoc（ANOVA 顯著後）：Tukey HSD、Bonferroni、Dunnett（vs 對照）。`,
+formulas:[
+  {l:'F 統計量',e:'F = MS_between/MS_within = (SS_B/df_B)/(SS_W/df_W)'},
+  {l:'效應量',e:'η² = SS_B/SS_T；ω² = (SS_B−df_B×MS_W)/(SS_T+MS_W)'},
+],
+caseText:`三種降糖藥比較 HbA1c（各 40 人，基礎 BMI 不同）→ ANCOVA 控制 BMI → F(2,116)=6.43，p=0.002 → Tukey post-hoc 各配對比較`,
+pitfalls:[
+  'ANOVA 顯著後必須 post-hoc 校正，不可直接做全部配對 t 檢定（多重比較問題）',
+  'ANCOVA 需驗證平行斜率假設（加入組別×共變數交互作用項，若顯著則違反）',
+],
+related:['ttest','nonparametric','repeated','interaction']},
+
+{id:'nonparametric',cat:'comparison',title:'無母數方法',keys:['Mann-Whitney','Wilcoxon','Kruskal-Wallis','Spearman','秩次'],
+concept:`以秩次取代原始數值，不需假設特定分布，適用偏態、小樣本、順序尺度資料。
+
+對應表（無母數 vs 參數）：
+• Mann-Whitney U ↔ 獨立雙樣本 t
+• Wilcoxon signed-rank ↔ 配對 t
+• Kruskal-Wallis ↔ One-way ANOVA
+• Friedman test ↔ Repeated Measures ANOVA
+• Spearman rₛ ↔ Pearson r
+
+常態假設成立時，無母數效能 ≈ 95% 的參數方法（漸近效率）`,
+formulas:[
+  {l:'Mann-Whitney U',e:'U = n₁n₂ + n₁(n₁+1)/2 − R₁；R₁ = 組1秩次和'},
+  {l:'Kruskal-Wallis H',e:'H = [12/N(N+1)]×Σⱼ Rⱼ²/nⱼ − 3(N+1) ~ χ²(k−1)'},
+],
+caseText:`住院天數（嚴重右偏）→ Mann-Whitney U。VAS 疼痛（順序尺度）→ Mann-Whitney。3 組以上 → Kruskal-Wallis + Bonferroni 校正的配對 Mann-Whitney。`,
+pitfalls:[
+  '無母數仍有假設：Mann-Whitney 假設兩組分布形態相同（只差位置）',
+  '無母數比較的是秩次分布，結果描述應說「X 組分數高於 Y 組」而非「均值」',
+],
+related:['ttest','anova']},
+
+{id:'repeated',cat:'comparison',title:'重複測量 ANOVA',keys:['重複測量','RM-ANOVA','Mauchly','Greenhouse-Geisser','球形','sphericity'],
+concept:`重複測量 ANOVA（RM-ANOVA）：同一受試者在多個時間點或條件下的連續測量比較。
+
+核心優勢：去除個體間差異 → 統計力顯著提升
+
+球形假設（Sphericity）：各時間差異的變異數相等
+• Mauchly 球形檢定：p < 0.05 → 假設違反
+• 校正：Greenhouse-Geisser ε（保守）或 Huynh-Feldt ε（寬鬆）
+
+Mixed ANOVA：Between（治療組）× Within（時間）因子
+→ 關注：治療 × 時間交互作用（各組效果曲線是否不同）
+
+替代方法：LMM / GEE（處理缺失資料和不等間距測量）`,
+formulas:[
+  {l:'F（Within-subjects）',e:'F_W = MS_treatment / MS_error（去除個體間差異後計算）'},
+  {l:'Greenhouse-Geisser 校正',e:'df_corrected = ε × df_uncorrected；ε ∈ [1/(k−1), 1]'},
+  {l:'partial η²',e:'partial η² = SS_treatment / (SS_treatment + SS_error)'},
+],
+caseText:`30 位糖尿病患追蹤 4 個時間點的 HbA1c：
+Mauchly test p=0.03（球形假設違反）→ Greenhouse-Geisser 校正
+F(2.1, 61.0) = 8.34，p<0.001，partial η²=0.22（中大效應）
+Post-hoc：基線 vs 各時間點，Bonferroni 校正（3 個比較）`,
+pitfalls:[
+  '球形假設違反未校正 df → F 統計量過大，型 I 錯誤率上升',
+  'RM-ANOVA 無法好好處理缺失資料（預設 complete-case）；有遺失時間點 → 改用 LMM',
+],
+related:['anova','lmm']},
+
+{id:'interaction',cat:'comparison',title:'交互作用與效應修飾',keys:['交互作用','effect modification','subgroup','RERI','交互作用項'],
+concept:`交互作用（Interaction / Effect Modification）：修飾因子 M 改變了 X 對 Y 的效應大小或方向。
+
+統計交互作用：迴歸模型中加入乘積項 X × M，β_XM ≠ 0 代表有交互作用。
+
+加法（Additive）vs 乘法（Multiplicative）交互作用：
+• 迴歸預設檢定乘法尺度交互作用（log scale）
+• 公衛角度：加法尺度更重要（關注絕對效應）
+• RERI > 0 = 正向超加法交互作用
+
+次族群分析正確做法：
+• 整體模型中檢定交互作用項（而非各次族群分別做假設檢定）
+• β_XM 不顯著 → 不能宣稱次族群有差異（即使某族群 p<0.05 另一族群 p>0.05）`,
+formulas:[
+  {l:'迴歸交互作用',e:'Y = β₀+β₁X+β₂M+β₃(X×M)+ε；β₃ = 交互作用效應'},
+  {l:'RERI（加法尺度）',e:'RERI = RR₁₁ − RR₁₀ − RR₀₁ + 1；>0 = 正向超加法'},
+],
+caseText:`β₃（Drug×Female）= −0.08，p=0.03 → 藥物對女性效果顯著比男性大（交互作用）
+β₃ = −0.03，p=0.24 → 無交互作用，即使女性次族群 p=0.04 也不能宣稱兩組不同`,
+pitfalls:[
+  '次族群各自檢定（而非整體模型交互作用項）→ 多重比較問題，假陽性率極高',
+  '乘法尺度交互作用 ≠ 加法尺度交互作用；公衛意義需在加法尺度評估',
+],
+related:['anova','logistic','cox']},
+// ── 迴歸分析（5個）
+{id:'linear',cat:'regression',title:'線性迴歸 (OLS)',keys:['OLS','線性','R squared','VIF','共線性','殘差'],
+concept:`OLS 最小化殘差平方和，估計 Y 與 X 的線性關係。
+β 係數：「Xᵢ 每增加 1 單位，Y 平均改變 βᵢ（其他變數固定）」
+
+四大假設（LINE）：
+L – Linearity　I – Independence　N – Normality（殘差）　E – Equal variance
+
+模型診斷：
+• R²（解釋量）、Adj R²（懲罰多餘變數）
+• VIF > 10 = 嚴重共線性
+• 殘差圖（Residuals vs Fitted）：隨機散布 = 良好`,
+formulas:[
+  {l:'OLS 矩陣解',e:'β̂ = (XᵀX)⁻¹Xᵀy'},
+  {l:'R²',e:'R² = 1 − SS_res/SS_tot；Adj R² = 1−(1−R²)(n−1)/(n−k−1)'},
+  {l:'VIF',e:'VIF_j = 1/(1−R²_j)；>10 = 嚴重共線性'},
+],
+caseText:`預測 SBP（年齡、BMI、吸菸）：β_BMI=1.2 → BMI 每增 1，SBP 平均增 1.2 mmHg（年齡、吸菸固定）。R²=0.43，VIF_Age=2.1（無共線性問題）。`,
+pitfalls:[
+  '二元/計數結果不適用，改邏輯迴歸/Poisson 迴歸',
+  'R² 不判斷模型正確性，需配合殘差圖診斷四大假設',
+],
+related:['logistic','model_selection','lmm']},
+
+{id:'logistic',cat:'regression',title:'邏輯迴歸',keys:['logistic','OR','odds ratio','logit','EPV','ROC','AUC'],
+concept:`用於二元依變數（Y=0/1）。logit(p) = ln[p/(1−p)] = Xβ；OR = exp(β)。
+
+OR 解釋：「Xᵢ 每增加 1 單位，Y=1 的勝算（odds）乘以 exp(βᵢ)」
+
+常見事件（>10%）：OR 誇大 RR → 改 log-binomial 迴歸或 Poisson + robust SE
+
+EPV（Events Per Variable）≥ 10 → 估計穩定（否則過度配適）
+
+模型評估：
+• Hosmer-Lemeshow χ²（配適度，p > 0.05 = 良好）
+• AUC-ROC（>0.8 = 良好判別力）`,
+formulas:[
+  {l:'Logit',e:'logit(p) = β₀+β₁X₁+⋯；p = exp(Xβ)/[1+exp(Xβ)]'},
+  {l:'OR 及 CI',e:'OR = exp(β)；95% CI = exp(β ± 1.96·SE)'},
+],
+caseText:`ICU 30 天死亡預測：β_APACHE=0.089 → OR=1.09（95%CI:1.05–1.14）
+「APACHE II 每增 1 分，死亡勝算增 9%」；EPV=24 ✓；AUC=0.83（良好判別力）`,
+pitfalls:[
+  'OR ≠ RR（常見事件時 OR 誇大）；需明確說明估計的是 OR 還是 RR',
+  'EPV < 10 → 估計不穩定、過度配適；減少變數或用 LASSO',
+],
+related:['linear','diagnostic','psm']},
+
+{id:'poisson',cat:'regression',title:'Poisson / 負二項迴歸',keys:['Poisson','計數','IRR','負二項','overdispersion','offset'],
+concept:`計數型依變數（非負整數）。連結函數 ln(E[Y]) = Xβ。
+加入 offset = ln(追蹤時間) → 估計率（rate），不是計數。IRR = exp(β)。
+
+過度離散（Overdispersion）：Poisson 假設 Var=Mean；違反時（Var>>Mean）：
+→ SE 低估 → p 值偏小 → 型 I 錯誤率上升
+→ 解法：負二項迴歸（Deviance/df 用來診斷）
+
+零膨脹（Zero-inflated）：0 的比例遠多於 Poisson 預測 → ZIP 或 ZINB 模型`,
+formulas:[
+  {l:'Poisson 模型',e:'ln(E[Y]) = β₀+β₁X₁+⋯+offset(ln t)'},
+  {l:'IRR',e:'IRR = exp(βᵢ)；IRR<1 = 保護效應'},
+  {l:'過度離散診斷',e:'Deviance/df >> 1 → 負二項（Var[Y] = μ + μ²/θ，θ = 離散參數）'},
+],
+caseText:`比較藥 A vs B 年住院次數（追蹤時間不同 → offset）：
+Deviance/df=3.8 >> 1 → 改負二項迴歸 → β_A=−0.30 → IRR=0.74（95%CI:0.58–0.94），住院率降低 26%`,
+pitfalls:[
+  'Poisson 過度離散未校正 → SE 低估、p 值偏小、大量假陽性',
+  '忘記 offset → 追蹤時間不同的組間計數比較無意義',
+],
+related:['linear','model_selection']},
+
+{id:'model_selection',cat:'regression',title:'模型選擇與診斷',keys:['AIC','BIC','stepwise','Cook','calibration','overfitting','殘差'],
+concept:`資訊準則：
+• AIC = −2LL + 2K（越小越好；偏好預測）
+• BIC = −2LL + K×ln(n)（懲罰更重；偏好簡約）
+
+逐步選擇的問題：
+• p 值充氣（型 I 錯誤增加）、選擇不穩定、報告偏差
+• 替代方法：LASSO（L1 正則化）、Ridge（L2）、Elastic Net
+
+配適診斷：
+• 殘差圖（Residuals vs Fitted）：應隨機散布
+• Cook's Distance（>4/n = 強影響點）
+
+預測模型評估：
+• 判別力：AUC-ROC（discrimination）
+• 校準度：Hosmer-Lemeshow、Calibration plot（calibration）
+• AUC 高不代表校準好！`,
+formulas:[
+  {l:'AIC',e:'AIC = 2K − 2LL；K = 參數數，LL = 最大對數概似'},
+  {l:'BIC',e:'BIC = K×ln(n) − 2LL'},
+  {l:"Cook's D",e:"D_i > 4/n → 強影響點；需個別審查"},
+],
+caseText:`30 天死亡預測模型（EPV=30 ✓）：AIC 模型選擇 → 外部驗證 → Calibration plot 顯示高風險病患被低估 → 需 Recalibration（截距校正或 Platt scaling）`,
+pitfalls:[
+  '逐步迴歸：p 值充氣、選擇不穩定，不建議在主分析使用',
+  'AUC 高不代表校準好：可能有良好排序能力但預測機率系統性偏差',
+],
+related:['linear','logistic','lmm']},
+
+{id:'lmm',cat:'regression',title:'混合效應模型與 GEE',keys:['LMM','GLMM','GEE','random effect','mixed model','cluster','ICC','縱向'],
+concept:`當資料有巢狀結構（nested）或重複測量時，獨立性假設違反，需用混合效應模型或 GEE。
+
+LMM（Linear Mixed Model）：
+• Fixed effects：所有個體共享的效應（如治療效果）
+• Random effects：個體間差異（如個別基線水準、個別治療反應斜率）
+• 可處理缺失資料（MAR 假設）、不等間距測量
+
+GEE（Generalized Estimating Equations）：
+• 邊際模型（Population-averaged）：β = 整體族群平均效應
+• 工作相關矩陣（working correlation matrix）
+• Sandwich SE（robust SE）在 n ≥ 30 clusters 時穩定
+
+ICC（組內相關係數）：
+• ICC = σ²_u/(σ²_u + σ²_ε)
+• ICC 即使只有 0.05，群集大（m 大）時 DEFF 也可觀 → 巢狀結構不可忽略
+• Design Effect = 1 + (m−1)×ICC（忽略巢狀的 SE 低估量）`,
+formulas:[
+  {l:'LMM',e:'y = Xβ + Zu + ε；u ~ N(0,G)，ε ~ N(0,R)'},
+  {l:'ICC',e:'ICC = σ²_u/(σ²_u + σ²_ε)；影響大小看 DEFF'},
+  {l:'Design Effect',e:'DEFF = 1+(m−1)×ICC；SE_adjusted = √DEFF × SE_naive'},
+],
+caseText:`5 個醫院各 50 位病患，測 4 個時間點 SBP（ICC = 0.15）：
+GEE（exchangeable）→ β_drug=−8.2 mmHg（族群平均效應）
+LMM（random slope）→ β_drug=−8.5 mmHg，額外估計每位病患的個別治療反應`,
+pitfalls:[
+  'ICC > 0.05 忽略巢狀結構 → SE 低估（DEFF 量化低估量）',
+  'GEE 與 LMM 的 β 解釋不同（Population-averaged vs Subject-specific），不可直接比較兩者的 β 值',
+],
+related:['linear','repeated','anova']},
+// ── 生存分析（4個）
+{id:'km',cat:'survival',title:'Kaplan-Meier 曲線',keys:['KM','生存函數','censoring','存活率','RMST'],
+concept:`KM 估計式：非參數，不需假設基線危險函數形式。
+截斷（Censoring）個體離開 risk set 但不影響截斷前估計。前提：non-informative censoring。
+
+RMST（Restricted Mean Survival Time）：
+KM 曲線在 [0,τ] 下的面積 = 平均存活時間（到 τ）。
+不受 PH 假設限制，KM 曲線交叉時優於 log-rank。`,
+formulas:[
+  {l:'KM 乘積極限',e:"Ŝ(t) = Π_{tᵢ≤t} [1−dᵢ/nᵢ]　（dᵢ=事件數，nᵢ=at-risk）"},
+  {l:'Greenwood SE',e:'Var[Ŝ(t)] = Ŝ(t)² × Σ dᵢ/[nᵢ(nᵢ−dᵢ)]'},
+  {l:'RMST',e:'μ(τ) = ∫₀^τ Ŝ(t)dt ≈ KM 曲線下面積（到 τ）'},
+],
+caseText:`手術 vs 化療 5 年存活率：62%（CI:55–70%）vs 48%（CI:40–57%）。兩曲線在第 12 個月交叉（手術組早期較差、之後較好）→ RMST(τ=36月)：手術 24.3 vs 化療 20.7 個月，差異 3.6 月（p=0.011）。`,
+pitfalls:[
+  'Informative censoring → KM 估計偏向樂觀（S(t) 高估）',
+  '追蹤後期 risk set<5–10 人，KM 極不穩定；競爭風險情境下嚴禁用 1−KM',
+],
+related:['logrank','cox','competing']},
+
+{id:'logrank',cat:'survival',title:'Log-rank 檢定',keys:['log-rank','Breslow','Wilcoxon','RMST','PH'],
+concept:`比較兩條或多條 KM 曲線（H₀：生存函數相等）。PH 成立（曲線不交叉）時檢定力最高；PH 不成立時檢定仍有效，但檢定力可能大降。
+
+加權 log-rank：
+• Log-rank：各時間點等權，PH 假設成立時效力最高
+• Breslow（Wilcoxon）：以 risk set 大小為權，對早期差異更敏感
+• 曲線交叉時 → RMST（不受 PH 假設限制）`,
+formulas:[
+  {l:'Log-rank χ²',e:'χ² = (Σ(O−E))²/ΣVar ~ χ²(k−1)；k = 組數'},
+  {l:'期望事件數',e:'E₁ᵢ = n₁ᵢ/(n₁ᵢ+n₂ᵢ) × 當次事件總數（各時間點加總）'},
+],
+caseText:`手術 vs 化療：χ²(1)=8.34，p=0.004 → 兩組存活顯著不同。若 KM 曲線交叉（手術組早期差，後期好）→ log-rank 效力大幅下降 → 改 RMST。`,
+pitfalls:[
+  'PH 假設違反（曲線交叉）時 log-rank 效力大幅下降（正負貢獻相互抵消）',
+  '多組比較需 Bonferroni 校正的配對 log-rank',
+],
+related:['km','cox']},
+
+{id:'cox',cat:'survival',title:'Cox 比例風險模型',keys:['Cox','PH','HR','Schoenfeld','time-varying','stratified'],
+concept:`Semi-parametric：不需假設基線危險函數 h₀(t) 的形式。HR = exp(β)。
+
+PH 假設：HR 不隨時間改變（兩組的 KM 曲線不交叉）
+驗證：Schoenfeld 殘差 vs 時間應水平；global PH test p > 0.05
+
+違反 PH 的處理：
+• Stratified Cox（以違反 PH 的變數分層）
+• 加入 X×time 交互作用項（time-varying coefficient）
+• 改用 RMST 或 Flexible Parametric Model`,
+formulas:[
+  {l:'Cox PH',e:'h(t|X) = h₀(t) × exp(β₁X₁+⋯+βₖXₖ)'},
+  {l:'HR',e:'HR = exp(βᵢ)；HR>1 = 危險增加；HR<1 = 保護效應'},
+  {l:'PH 全域檢定',e:'Schoenfeld 殘差 vs t 的迴歸；global test p>0.05 = 滿足 PH'},
+],
+caseText:`HbA1c 對 CVD：HR=1.12（95%CI:1.05–1.20），HbA1c 每升高 1%，CVD 瞬間發生率增加 12%。Schoenfeld global p=0.43 → PH 滿足。`,
+pitfalls:[
+  'PH 違反時仍報告單一 HR → 誤導性摘要（HR 實際上隨時間改變）',
+  'Immortal time bias：若治療定義含基線後觀察期 → 假性保護效應',
+],
+related:['km','competing','iptw','immortal']},
+
+{id:'competing',cat:'survival',title:'競爭風險模型',keys:['competing risks','Fine-Gray','cause-specific','CIF','SHR'],
+concept:`兩種分析取向（目的不同，互補非互換）：
+① Cause-specific Cox：競爭事件視為截斷 → 估計感興趣事件的瞬間危險率（etiology）
+② Fine-Gray Sub-distribution hazard：直接建模 CIF；已發生競爭事件者仍留在 risk set（prognosis）
+
+1 − KM 高估 CIF（把競爭事件當 non-informative censoring）
+競爭風險情境下嚴禁用 1 − KM 估計 CIF！`,
+formulas:[
+  {l:'CIF（正確）',e:'F₁(t) = ∫₀ᵗ h_cs1(s)·S(s)ds；S = overall survival（含競爭事件）'},
+  {l:'1−KM 的問題',e:'1−KM ≥ CIF　（競爭事件被視為截斷 → 高估）'},
+  {l:'Fine-Gray SHR',e:'h_sub(t|X) = h₀_sub(t)·exp(Xβ)；SHR = exp(β)'},
+],
+caseText:`腎臟移植後感染率（死亡=競爭事件）：1−KM=0.42 vs CIF（Aalen-Johansen）=0.35（高估 7 個百分點）。SHR 適合預後告知；CS hazard 適合探討感染機制（etiology）。`,
+pitfalls:[
+  '直接用 1−KM 估計競爭風險情境的 CIF → 必然高估（發表文獻極常見的錯誤）',
+  'Fine-Gray SHR 和 CS hazard ratio 解釋方向可能相反，需依研究問題選擇',
+],
+related:['cox','km']},
+// ── 因果推論（6個）
+{id:'psm',cat:'causal',title:'傾向分數配對 (PSM)',keys:['PSM','propensity score','傾向分數','配對','SMD','caliper'],
+concept:`PS = P(T=1|X)（邏輯迴歸估計）。PSM 依 PS 配對治療/對照，使測量共變數均衡（模擬局部隨機化）。
+均衡評估：SMD < 0.1（不用 p 值，受 n 影響）。ATT 為典型估計目標。
+配對後需用配對統計方法（McNemar、conditional logistic）。`,
+formulas:[
+  {l:'傾向分數',e:'PS = logistic(β₀+β₁X₁+⋯)'},
+  {l:'SMD（連續）',e:'SMD = (x̄_T−x̄_C)/S_pooled；<0.1 = 均衡'},
+  {l:'Caliper',e:'通則：0.2 × SD(logit PS)'},
+],
+caseText:`β 阻斷劑 vs 無（MI 後 30 天死亡率）：邏輯迴歸估計 PS → Caliper 1:1 配對 → Love plot SMD 全<0.1 → McNemar：死亡率差 −5.3%（p=0.004）`,
+pitfalls:[
+  '只平衡已測量共變數；未測量混淆無法被 PS 處理',
+  '配對後需用配對方法；配對後用 p 值評估均衡→受 n 影響失準',
+],
+related:['iptw','new_user','logistic']},
+
+{id:'iptw',cat:'causal',title:'IPTW（逆機率治療加權）',keys:['IPTW','IPW','逆機率','ATE','ATT','SIPTW','穩定化'],
+concept:`IPTW 以 PS 的倒數為權重，建立偽母體使治療分配與共變數無關。不丟棄樣本，可估計 ATE 或 ATT。
+SIPTW（穩定化）：分子加入邊際機率 P(T=1)，減少極端權重，期望加總 ≈ n。`,
+formulas:[
+  {l:'ATE 權重',e:'W_ATE = T/e(X) + (1−T)/(1−e(X))'},
+  {l:'ATT 權重',e:'W_ATT = T + (1−T)·e(X)/(1−e(X))'},
+  {l:'穩定化 SIPTW',e:'SW_ATE = T·P(T=1)/e(X) + (1−T)·P(T=0)/(1−e(X))'},
+],
+caseText:`Statins 對 CKD 患者 CVD（ATE）：PS 估計 → SIPTW → 加權 Cox（cluster robust SE）→ HR=0.82（95%CI:0.71–0.94）。加權後 SMD 全<0.08。`,
+pitfalls:[
+  '極端 PS → 權重爆炸 → 優先用 SIPTW；仍極端 → trimming（1st–99th %ile）',
+  'PS overlap 不足（positivity violation）→ 需限制分析到 overlap 區域',
+],
+related:['psm','msm','doublyrobust','clone']},
+
+{id:'doublyrobust',cat:'causal',title:'雙重穩健估計 (DR/AIPTW)',keys:['doubly robust','DR','AIPTW','TMLE','SuperLearner'],
+concept:`結合結果模型 m(X) 與 PS 模型 e(X)。只要其中一個正確，DR 估計量即為一致估計（consistent）。
+AIPTW 和 TMLE 是主要實現。搭配 SuperLearner（機器學習集成）提升精確度。
+
+DR 比單純 IPW（需 PS 正確）或純迴歸調整（需結果模型正確）提供更強保護。`,
+formulas:[
+  {l:'DR 估計量（ATE）',e:'τ̂ = n⁻¹Σ[m̂₁(X)−m̂₀(X) + T(Y−m̂₁)/ê − (1−T)(Y−m̂₀)/(1−ê)]'},
+],
+caseText:`TMLE：SuperLearner 建立 ê(X) 和 m̂(X) → targeting step → 影響函數計算 SE → 95% CI。穩健性：PS 略誤設但結果迴歸正確 → DR 估計仍有效。`,
+pitfalls:[
+  '"至少一個模型要對"，不是"兩個都可以錯"',
+  'TMLE targeting step 需正確實作（推薦 R 的 tmle/ltmle 套件）',
+],
+related:['iptw','psm']},
+
+{id:'iv',cat:'causal',title:'工具變數 (IV / MR)',keys:['IV','工具變數','2SLS','Mendelian randomization','MR','LATE'],
+concept:`工具 Z 需滿足：① 與治療 T 相關（F>10）② 與未測量混淆無關 ③ 只透過 T 影響 Y（排除性限制）
+估計 LATE（Local Average Treatment Effect）= Compliers 的效應。
+MR：以遺傳 SNPs 為 IV，研究暴露對結果的因果效應。`,
+formulas:[
+  {l:'Wald 估計量',e:'β_IV = Cov(Y,Z)/Cov(T,Z)'},
+  {l:'2SLS',e:'第一階段：T̂=α₀+α₁Z+γX（F>10=強工具）；第二階段：Y=β₀+β₁T̂+δX'},
+],
+caseText:`院所手術量對術後死亡率：距手術中心距離為 IV（F=28.4 ✓）→ 2SLS β=−0.038（p=0.002），高量院所 LATE 族群死亡率降 3.8 個百分點。`,
+pitfalls:[
+  '弱工具（F<10）→ IV 估計偏向 OLS，SE 偏小（型 I 錯誤率上升）',
+  '排除性限制假設無法直接驗證；MR 中多效性（pleiotropy）是主要威脅',
+  'LATE ≠ ATE：只對 Compliers 的效應，不能外推到 Never-takers',
+],
+related:['did','rdd']},
+
+{id:'did',cat:'causal',title:'差異中差異 (DiD)',keys:['DiD','difference in differences','平行趨勢','staggered DiD'],
+concept:`DiD 比較治療/對照組在政策前後的差異之差，去除共同時間趨勢。
+核心假設：平行趨勢（若無政策，兩組趨勢會相同）。
+Staggered DiD：不同個體在不同時間點接受治療 → 傳統 TWFE 可能有負權重問題 → 用 Callaway-Sant'Anna 等方法。`,
+formulas:[
+  {l:'DiD 估計量',e:'DiD = (Ȳ₁_post−Ȳ₁_pre) − (Ȳ₀_post−Ȳ₀_pre) = ATT'},
+  {l:'迴歸型式',e:'Y = β₀+β₁Post+β₂Treated+β₃(Post×Treated)+ε；β₃ = DiD'},
+],
+caseText:`健保加藥政策（A 縣市實施，B 未實施）：DiD=0.08（就醫率多增加 8 個百分點）。以政策前 3 年月趨勢平行性佐證假設。`,
+pitfalls:[
+  '平行趨勢假設無法直接統計驗證；事件研究（event study）可視覺化政策前趨勢',
+  'Staggered DiD 用傳統 TWFE 可能有負權重，估計方向甚至反轉',
+],
+related:['iv','rdd']},
+
+{id:'rdd',cat:'causal',title:'斷點迴歸 (RDD)',keys:['RDD','regression discontinuity','閾值','cutoff','bandwidth','fuzzy'],
+concept:`利用政策的不連續分配（達閾值 c 才受益）識別因果效應。閾值附近視為局部隨機化。
+Sharp RDD：完全依從。Fuzzy RDD：只增加機率（需 IV 調整）。
+診斷：McCrary density test（操縱疑慮）。頻寬：CCT 最優頻寬 + 敏感度分析。`,
+formulas:[
+  {l:'Sharp RDD',e:'τ = lim_{x↓c} E[Y|X=x] − lim_{x↑c} E[Y|X=x]'},
+  {l:'線性型式',e:'Y = α+τD+γ(X−c)+δD(X−c)+ε，D=1[X≥c]'},
+],
+caseText:`65 歲 Medicare：CCT 最優頻寬=18月，τ=+0.047（p=0.011）。Sensitivity analysis（12、24月 bandwidth）結果穩健。McCrary p=0.74 → 無操縱疑慮。`,
+pitfalls:[
+  '頻寬選擇影響樣本數/偏差，需 CCT 最優頻寬並做敏感度分析',
+  'Fuzzy RDD 第一階段 F<10 → 弱工具問題（同 IV 章節）',
+],
+related:['iv','did']},
+// ── 進階流行病學（6個）
+{id:'dag',cat:'epi',title:'因果圖 DAG',keys:['DAG','directed acyclic graph','因果圖','backdoor','collider','confounder','mediator'],
+concept:`有向無環圖（DAG）視覺化因果關係假設，決定需調整哪些變數。
+
+三種關鍵結構：
+① Fork（共因/混淆）：A ← C → B
+   C 是混淆因子 → 需調整 C（阻斷 backdoor path）
+
+② Chain（中介）：A → M → B
+   M 是中介因子 → 估計總效應時不調整 M
+
+③ Collider（碰撞）：A → C ← B
+   C 是 A 和 B 的共同結果
+   不控制 C → 正確；控制 C → 製造 A、B 的虛假關聯（Berkson's Bias）
+
+Backdoor Criterion：
+所有從 X 到 Y 的 backdoor paths 被 Z 阻斷（Z 中無 X 的後代）→ 調整 Z 可識別效應。`,
+formulas:[
+  {l:'三種結構',e:'Fork: A←C→B（混淆）│Chain: A→M→B（中介）│Collider: A→C←B（碰撞）'},
+  {l:'Backdoor 準則',e:'Z 阻斷所有 backdoor paths 且 Z 不含 X 後代 → 調整 Z 識別因果效應'},
+],
+caseText:`Berkson's Bias（醫院偏差）：
+研究住院病患中「骨折」與「心肌梗塞」的關聯
+DAG：骨折 → 住院 ← 心肌梗塞（住院是碰撞點）
+限制在住院病患 = 條件化碰撞點 → 製造骨折與心梗的虛假負相關
+解法：擴大研究族群到社區層次（移除對碰撞點的條件化）`,
+pitfalls:[
+  '控制 collider 或 mediator 可能製造虛假關聯或阻斷真實效應路徑',
+  'DAG 需要預先設定因果假設（不是從資料推導）；不同 DAG 假設導致不同分析策略',
+],
+related:['psm','iptw','interaction']},
+
+{id:'bias',cat:'epi',title:'偏差類型系統分類',keys:['selection bias','information bias','confounding','recall bias','lead time','Berkson','Neyman'],
+concept:`流行病學偏差三大類：
+
+① 選擇偏差（Selection Bias）
+• Berkson's Bias：醫院來源病例、住院標準引入碰撞點
+• Healthy Worker Effect：職業研究遺漏病弱者 → 低估職業危害
+• Loss to Follow-up Bias：失訪非隨機 → 存活者偏差
+• Neyman 偏差：橫斷研究遺漏早期死亡的病例
+
+② 資訊偏差（Information Bias）
+• 回溯偏差（Recall Bias）：病例比對照更能回憶過去暴露
+• 非差別錯誤分類 → 通常衰減效應（OR 偏向 null）
+• 差別錯誤分類 → 方向不定
+
+③ 混淆偏差（Confounding）
+• 混淆因子：與暴露相關 + 與結果相關 + 不在因果路徑上
+
+時間相關偏差：
+• Lead Time Bias：早期診斷使表觀生存時間延長，但死亡日期不變
+• Length-biased Sampling：慢性病患在橫斷研究中被過度代表`,
+formulas:[
+  {l:'Non-differential misclassification',e:'通常 |ln OR_obs| < |ln OR_true|（衰減偏差，偏向 null）'},
+  {l:'Lead time bias',e:'表觀生存時間 = 真實生存時間 + lead time；需用死亡率評估篩查效果'},
+],
+caseText:`乳癌篩查組 5 年存活率 80% vs 未篩查組 50%：若篩查只是早期診斷（提前 2 年），死亡日期不變 → 5 年存活率因 lead time 人為升高。應用疾病特異死亡率評估篩查效果。`,
+pitfalls:[
+  'Non-differential misclassification 通常使 OR 偏向 1（衰減）；differential misclassification 方向不定',
+  'Lead time bias 使癌症篩查效果誇大；需以死亡率（而非存活率）評估篩查效益',
+],
+related:['dag','psm','new_user']},
+
+{id:'target_trial',cat:'epi',title:'目標試驗模擬 (TTE)',keys:['target trial','TTE','Hernán','sequential trial','七要素'],
+concept:`TTE 先定義「假想 RCT 的七大要素」：① 資格條件 ② 治療策略 ③ T₀（追蹤起點）④ 結果 ⑤ 估計目標 ⑥ 分析計劃 ⑦ 隨機機制；再以觀察資料模擬。
+
+Sequential Trials：以每個時間點（如每月）的新資格者建立輪次試驗，pool 後控制 calendar time confounding。`,
+formulas:[{l:'七要素',e:'① 資格 ② 策略 ③ T₀ ④ 結果 ⑤ 估計目標 ⑥ 分析計劃 ⑦ 隨機機制'}],
+caseText:`HIV ART 啟動時機：每月診所就診日為 sequential trial 起點，共 24 個月 = 24 輪試驗，IPTW+IPCW 校正後 pool 分析。`,
+pitfalls:[
+  '未明確定義 T₀ → Immortal time bias 風險極高',
+  '治療策略需可操作（actionable）；Sequential trials 需處理 calendar time confounding',
+],
+related:['clone','iptw','immortal','new_user']},
+
+{id:'clone',cat:'epi',title:'複製人研究 (Clone Cohort)',keys:['clone','複製人','IPCW','artificial censoring','grace period'],
+concept:`用於研究「需要時間完成的策略」（如 3 個月內啟動治療）。
+每人在每個決策點被複製兩份（不同策略），不符策略者被人工截斷（artificial censoring），IPCW 校正截斷引起的選擇偏差。`,
+formulas:[{l:'IPCW 權重',e:'W_C(t) = Π_{k≤t} 1/P(不截斷 at k | 策略, 時依特徵 L̄_k)'}],
+caseText:`心衰竭急性期 β 阻斷劑 3 個月內啟動（grace period=3 個月）：每月複製 → 人工截斷 → IPCW（以時依 EF、腎功能建模）→ 12 月死亡率 HR=0.73（95%CI:0.61–0.88）。`,
+pitfalls:[
+  'IPCW 截斷模型遺漏重要時依特徵 → 殘餘 informative censoring → 偏差',
+  '資料準備複雜：需 long format，每個複製人逐月追蹤至截斷、事件或結束',
+],
+related:['target_trial','iptw','immortal']},
+
+{id:'immortal',cat:'epi',title:'不朽時間偏差',keys:['immortal time','不朽時間','guarantee time','時間偏差'],
+concept:`不朽時間偏差：基線到治療開始的時間被不當計入治療組追蹤，使治療組人為延長存活 → 假性保護效應。
+
+為何稱「不朽時間」？治療組在接受治療前必須先存活，這段時間對於被歸入治療組的個體是「不死的」。
+
+修正方法：time-varying covariate、New User Design、Sequential Trials / Clone Cohort。`,
+formulas:[{l:'診斷',e:'若治療組定義要求在追蹤期間某時間後才啟動 → 啟動前的存活期計入治療組 = 不朽時間'}],
+caseText:`錯誤：「服用 statins 累積達 6 個月以上」為暴露組 → 6 個月前必須存活 → 假性保護效應。
+正確：以第一張處方日為 T₀（New User Design），或用時依暴露（time-varying covariate）。`,
+pitfalls:[
+  '在高影響力期刊仍頻繁出現此問題，許多「保護效應」可能是人工產物',
+  '即使隱性的不朽時間（數天至數週）也可能造成顯著偏差',
+],
+related:['new_user','target_trial','cox']},
+
+{id:'new_user',cat:'epi',title:'新使用者設計',keys:['new user','新使用者','prevalent user','active comparator','wash-out','指徵混淆'],
+concept:`只納入首次使用目標藥物的病患（wash-out 期間無暴露記錄），排除 Healthy Survivor Bias。
+活性比較劑（Active Comparator）：以相似適應症的藥物為對照，降低指徵混淆。T₀ = 第一次取藥日。`,
+formulas:[{l:'新使用者',e:'納入條件：研究前 wash-out 期（如 6 個月）無目標藥物使用記錄'}],
+caseText:`SGLT2i vs DPP-4i（均為新使用者，前 6 月無用藥記錄，活性比較劑設計）→ 心衰竭住院率 HR=0.81（95%CI:0.74–0.88）。`,
+pitfalls:[
+  '盛行使用者納入 → Healthy Survivor Bias（保護效應系統性高估）',
+  'Wash-out 期太短 → 仍納入近期換藥者；太長 → 減少可納入樣本',
+],
+related:['target_trial','immortal','psm']},
+// ── 標準化與加權（3個）
+{id:'standardize',cat:'standardize',title:'直接與間接標準化',keys:['標準化','SMR','SIR','DSR','direct','indirect','年齡標準化'],
+concept:`去除人口結構差異（通常是年齡），使不同人群的率可公平比較。
+
+直接標準化（DSR）：以標準人口年齡分布加權各研究族群的特定率。各研究需用同一標準人口才能比較。
+
+間接標準化（SMR = O/E）：只需知道各層人數（不需各層特定率）。
+E = 以標準率 × 研究族群各層人數加總。SMR > 1 → 死亡率高於標準人口。`,
+formulas:[
+  {l:'DSR',e:'DSR = Σᵢ (rᵢ_study × Wᵢ_standard)，Wᵢ = Nᵢ_std/N_std'},
+  {l:'SMR',e:'SMR = O/E；E = Σᵢ (nᵢ_study × rᵢ_standard)'},
+],
+caseText:`台灣南北部癌症死亡率（南部年齡較老，粗死亡率較高）：直接標準化（2020 全台人口）後差異縮小。某醫院 SMR=1.30（95%CI:1.15–1.46）→ 死亡數比全國預期高 30%。`,
+pitfalls:[
+  'DSR 依賴所選標準人口，不同標準結果可能不同（跨研究比較需確認使用相同標準人口）',
+  'SMR 不能跨研究直接比較（各研究標準人口不同）',
+],
+related:['iptw','reweight']},
+
+{id:'reweight',cat:'standardize',title:'加權等重 / 邊際標準化',keys:['reweighting','邊際標準化','SMRW','transport','trial-to-target','外部效度'],
+concept:`調整研究樣本共變數分布至目標人群，估計在目標人群中的邊際因果效應。
+
+Trial-to-target transport：將 RCT 結果外推至真實臨床族群（外部效度）。
+傳輸權重：W = P(S=0|X)/P(S=1|X)（S=1=試驗，S=0=目標）
+
+邊際標準化（G-formula）：
+對每人預測在各治療策略下的結果（Ŷ(1),Ŷ(0)），在目標族群分布下取期望值。SE 用 bootstrap 估計。`,
+formulas:[
+  {l:'傳輸權重',e:'W_transport = P(S=0|X)/P(S=1|X)'},
+  {l:'G-formula',e:'E[Y(t)|target] = Σₓ E[Y|T=t,X=x]·P(X=x|target)'},
+],
+caseText:`EMPA-REG OUTCOME（已有心血管疾病的第 2 型糖尿病患）外推至台灣 CKD 糖尿病患（年齡大、腎功能差）：傳輸加權後 HR 從 0.86 調整至 0.91（95%CI:0.82–1.00，上限碰到 1，已在顯著邊緣，不宜宣稱顯著）。`,
+pitfalls:[
+  '目標族群共變數超出試驗樣本範圍 → 外推不可靠',
+  '分布偏移極大時極端傳輸權重問題加劇（需 SIPTW 穩定化）',
+],
+related:['iptw','standardize','msm']},
+
+{id:'msm',cat:'standardize',title:'邊際結構模型 (MSM)',keys:['MSM','marginal structural model','time-varying','時依混淆','IPTW','collider'],
+concept:`MSM + 時依 IPTW 處理時間依存混淆（Time-varying Confounding）。
+
+時依混淆的挑戰：過去治療 T(t-1) → 時依共變數 L(t) → 當前治療 T(t) → 結果 Y。
+L 同時是 mediator 和 confounder → 傳統迴歸調整 L 會阻斷因果路徑（collider/mediator bias）。
+
+IPTW 乘積：分子模型（不含時依 L）/ 分母模型（含時依 L）= 建立偽母體消除時依混淆。`,
+formulas:[
+  {l:'時依 SIPTW',e:'SW(t) = Π_{k≤t} P(Tₖ|T̄_{k-1},X̄_{k-1}) / P(Tₖ|T̄_{k-1},L̄ₖ,X̄_{k-1})'},
+  {l:'MSM 加權 Cox',e:'h(t|ā) = h₀(t)·exp(βᵀā)；以 SW(t) 加權，估計邊際效應'},
+],
+caseText:`HIV：CD4 count（被 ART 影響）又預測後續 ART 和 AIDS 發生。傳統調整時依 CD4 → collider/mediator bias。MSM + 時依 IPTW → 正確估計 ART 的邊際因果效應。`,
+pitfalls:[
+  '傳統迴歸調整時依共變數不能正確處理時依混淆（治療–混淆回饋 treatment-confounder feedback）',
+  'SW(t) 隨追蹤時間累積可能過大，需截斷（trimming）並做敏感度分析',
+],
+related:['iptw','reweight','clone']},
+];// end TOPICS
+
+const T={};TOPICS.forEach(t=>T[t.id]=t);
+const TOTAL=TOPICS.length;
+
+// ── QUIZ QUESTIONS ────────────────────────────────────────
+const QUESTIONS=[
+{id:'q1',type:'mc',topic:'基礎統計',diff:'★★',q:'以下關於 95% 信賴區間的敘述，何者正確？',opts:['此特定區間有 95% 的機率包含真實母體參數','若以此方法重複實驗無數次，約 95% 所建構的區間會包含真實母體參數','樣本均值有 95% 的機率落在此區間內','真實母體參數有 5% 的機率落在此區間之外'],ans:1,explain:'頻率學派的 95% CI：以此方法重複實驗無數次，約 95% 次所建構的 CI 會包含真實參數。真實母體參數是固定值（非隨機），因此不能說「某特定 CI 有 95% 機率包含真值」（選項 A 錯）。選項 C 混淆了 CI 與個別測量的概念。'},
+{id:'q2',type:'mc',topic:'迴歸分析',diff:'★★',q:'邏輯迴歸中某連續變數的 β 係數 = 0.693，其對應的勝算比（OR）約為多少？',opts:['1.5','2.0','0.5','0.693'],ans:1,explain:'OR = exp(β) = exp(0.693)。因為 ln(2) ≈ 0.693，所以 exp(0.693) = 2.0。重要記憶點：β=0.693 → OR=2（勝算翻倍）；β=−0.693 → OR=0.5（勝算減半）；β=1.099 → OR=3。'},
+{id:'q3',type:'mc',topic:'生存分析',diff:'★★★',q:'在有競爭事件（competing risks）的分析中，以下何者正確？',opts:['用 1 − Kaplan-Meier 可以正確估計感興趣事件的累積發生函數（CIF）','Fine-Gray sub-distribution hazard 模型直接建模 CIF，且已發生競爭事件者仍留在 risk set','競爭事件應視為 non-informative censoring 並丟棄','Cause-specific hazard 模型最適合用於預後告知（prognosis）'],ans:1,explain:'選項 B 正確。Fine-Gray：①直接建模 CIF ②已發生競爭事件者以特殊方式保留在 risk set ③適合預後告知。選項 A 錯：1−KM 把競爭事件當截斷 → 高估 CIF。選項 D 錯：Cause-specific hazard 適合 etiology 研究，Fine-Gray 才適合預後告知。'},
+{id:'q4',type:'mc',topic:'基礎統計',diff:'★',q:'以下關於 p 值的敘述，何者正確？',opts:['p = 0.03 代表此藥物有 97% 的機率是有效的','p 值越小，代表效應量（effect size）越大','p 值是在 H₀ 成立的假設下，觀察到目前或更極端結果的機率','統計顯著（p < 0.05）等同於臨床顯著（clinically significant）'],ans:2,explain:'選項 C 正確。p 值定義：p = P(T ≥ t_observed | H₀ 為真)。選項 A 錯：p 值不是藥物有效的機率。選項 B 錯：大樣本下極小效應也達顯著，p 值受樣本數影響，與效應量無直接對應。選項 D 錯：統計顯著不等於臨床顯著，需效應量和 95% CI 評估臨床意義。'},
+{id:'q5',type:'mc',topic:'因果推論',diff:'★★★',q:'以下關於穩定化 IPTW（Stabilized IPTW, SIPTW）的敘述，何者正確？',opts:['SIPTW 分子為常數 1，分母為傾向分數（PS）','SIPTW 分子加入邊際治療機率 P(T=1)，可減少極端權重，且估計的仍是相同的因果效應','SIPTW 只能用於估計 ATT，不能用於 ATE','SIPTW 的加總必須精確等於樣本數 n'],ans:1,explain:'選項 B 正確：SIPTW 分子 = T×P(T=1)/e(X) + (1−T)×P(T=0)/(1−e(X))，加入邊際機率後極端 PS 引起的極端權重被「稀釋」，期望加總接近 n（原始 IPTW ≈ 2n），但估計的因果效應不變。選項 A 描述的是原始 IPTW。選項 D 錯：SIPTW 加總近似 n，不是精確等於 n。'},
+{id:'q6',type:'mc',topic:'生存分析',diff:'★★',q:'Cox 比例風險（PH）假設，最正確的說明是？',opts:['各組的基線危險函數 h₀(t) 必須完全相同','各共變數對危險函數的效應（HR）不隨時間改變','個體的追蹤時間必須服從指數分布','截斷（censoring）必須發生在特定時間點'],ans:1,explain:'選項 B 正確。Cox PH：h(t|X) = h₀(t)×exp(Xβ)，Xβ 不含時間 → HR=exp(Xβ) 在所有時間點相同（不隨 t 改變）。選項 A 錯：Cox 正好允許 h₀(t) 為任何形式（semi-parametric 的核心優點），不需各組相同。'},
+{id:'q7',type:'mc',topic:'進階流行病學',diff:'★★',q:'不朽時間偏差（Immortal Time Bias）最常見的表現是？',opts:['高估治療組的事件發生率，製造假性危害效應','低估治療組的事件發生率，製造假性保護效應','使兩組的基線特徵（共變數）顯著不均衡','增加型 II 錯誤率（power 不足）'],ans:1,explain:'選項 B 正確。機制：治療組在接受治療前必須先存活，這段必然存活的時間被計入治療組追蹤，因此治療組的事件率被人為壓低（假性保護效應）。例如：「服藥 6 個月以上」為暴露，6 個月前的存活期不應計入追蹤。'},
+{id:'q8',type:'mc',topic:'進階流行病學',diff:'★★',q:'新使用者設計（New User Design）相較於納入盛行使用者（Prevalent Users），主要優點是？',opts:['增加樣本數，提升統計力','避免 Healthy Survivor Bias，使治療效應估計更接近真實值','完全消除時依混淆（time-varying confounding）的問題','可以正確估計長期慢性藥物效果'],ans:1,explain:'選項 B 正確。盛行使用者是「存活者」：已通過早期副作用篩選，健康狀況系統性優於真實新用藥者（Healthy Survivor Bias）。新使用者設計排除此偏差，使研究族群更接近臨床新開始用藥的病患。選項 C 錯：新使用者設計本身不能消除時依混淆，需結合 IPTW 或 MSM。'},
+{id:'q9',type:'mc',topic:'標準化與加權',diff:'★★',q:'標準化死亡比（SMR）的計算及解釋，下列何者正確？',opts:['SMR = 期望死亡數（E）/ 觀察死亡數（O）；SMR > 1 表示死亡率低於標準人口','SMR = 觀察死亡數（O）/ 期望死亡數（E）；SMR > 1 表示死亡率高於標準人口','SMR 計算需知道研究族群各年齡層的特定死亡率','不同研究的 SMR 可直接比較'],ans:1,explain:'選項 B 正確：SMR = O/E，E = 標準率×研究族群各層人數加總。SMR>1 → 死亡超過預期 → 死亡率較高。選項 C 錯：間接標準化的優點正是只需各層人數（不需各層特定率）。選項 D 錯：不同研究使用不同標準率，SMR 不能跨研究直接比較。'},
+{id:'q10',type:'mc',topic:'迴歸分析',diff:'★★',q:'Poisson 迴歸在追蹤時間不等長的研究中，加入 offset 的主要目的是？',opts:['消除追蹤時間作為混淆因子的效應','將模型從估計「計數（count）」轉換為估計「率（rate）」，使不同追蹤時間的個體可以公平比較','減少過度離散（overdispersion）的問題','處理計數資料中零值過多的問題'],ans:1,explain:'選項 B 正確。加入 offset=ln(追蹤時間)，模型變為 ln(E[Y]/t)=Xβ，即估計率（events per unit time），使不同追蹤時間的個體可在相同基準上比較。offset 的係數被固定為 1（不估計）。減少 overdispersion 需負二項；零膨脹需 ZIP/ZINB。'},
+{id:'q11',type:'mc',topic:'生存分析',diff:'★★★',q:'以下關於 Log-rank 檢定與 RMST 分析的比較，何者正確？',opts:['Log-rank 在兩條 KM 曲線交叉時，仍有最高的統計力','RMST（Restricted Mean Survival Time）不受比例風險假設限制，KM 曲線交叉時優於 log-rank','Log-rank 的自由度（df）等於組數（k）','Log-rank 只能用於兩組比較，RMST 可用於多組'],ans:1,explain:'選項 B 正確。RMST 計算 KM 曲線到特定時間點 τ 的面積（平均存活時間），不依賴 PH 假設，在曲線交叉時比 log-rank 更有效力。Log-rank 在 PH 假設違反時正負貢獻相互抵消，效力大幅下降。選項 C 錯：log-rank df = 組數−1（兩組 df=1）。'},
+{id:'q12',type:'mc',topic:'因果推論',diff:'★★★',q:'差異中差異（DiD）分析在以下哪種情境下，因果估計最可能有偏差？',opts:['治療組和對照組的樣本數相差很大（比例約 3:1）','政策實施前，治療組的結果趨勢就已經在上升，而對照組保持平穩','政策僅在部分地區實施（地理性差異）','結果變數為比例（0 到 1 之間），而非連續型'],ans:1,explain:'選項 B 正確。DiD 的核心假設是「平行趨勢」：若政策未實施，兩組結果趨勢會是平行的。若政策前治療組就有上升趨勢（而對照組沒有），政策後的差異無法全部歸因於政策，DiD 估計量有偏差。事件研究（event study）設計可視覺化政策前各時期的趨勢差異。'},
+{id:'q13',type:'mc',topic:'因果推論',diff:'★★★',q:'邊際結構模型（MSM）使用時依 IPTW 的核心理由是？',opts:['傳統迴歸在調整時依共變數 L 時，可能阻斷因果路徑或製造碰撞偏差，使效應估計失準','IPTW 可以消除未測量混淆因子的影響','MSM 不需要任何統計模型假設，直接估計邊際效應','時依 IPTW 的估計效率一定高於傳統 Cox 迴歸'],ans:0,explain:'選項 A 正確。時依混淆結構：T(t-1)→L(t)→T(t)→Y，L 同時是 mediator 和 confounder。傳統 Cox 調整 L → 阻斷 T→L→Y 路徑或造成 collider bias → 效應估計失準。MSM 用 IPTW 建立偽母體，在不調整 L 的前提下消除其混淆效應。選項 B 錯：IPTW 仍只能處理已測量混淆。'},
+{id:'q14',type:'mc',topic:'因果推論',diff:'★★★',q:'雙重穩健估計量（Doubly Robust Estimator）的「雙重穩健」性質，最精確的描述是？',opts:['只要樣本數夠大（n → ∞），任何模型誤設都可以被糾正','只要結果模型和傾向分數模型中至少有一個是正確的，DR 估計量就是一致估計（consistent）','DR 估計量可以同時處理已測量和未測量的混淆因子','即使兩個模型都有誤設，DR 估計量仍然是無偏的（unbiased）'],ans:1,explain:'選項 B 正確：只要 m(X) 或 e(X) 中至少一個是一致估計量，DR 估計量就是 ATE 的一致估計（n→∞ 時偏差消失）。選項 A 錯：樣本數再大也救不了模型誤設；兩個模型都錯時，DR 仍有偏差。選項 C 錯：DR 只處理已測量的混淆。選項 D 錯：兩個模型都誤設時 DR 有偏差；而且「一致」（consistent）不等於「無偏」（unbiased）——即使一個模型正確，有限樣本下仍可能有小偏差。'},
+{id:'q15',type:'mc',topic:'基礎統計',diff:'★★',q:'以下關於診斷試驗的 PPV 和 NPV，何者正確？',opts:['PPV 和 NPV 都是診斷試驗的固有屬性，不受研究族群盛行率影響','敏感度（Se）和特異度（Sp）是試驗固有屬性，而 PPV 和 NPV 會隨盛行率而改變','高特異度的試驗在任何盛行率族群中都有高 PPV','在高盛行率族群中，NPV 比在低盛行率族群中更高'],ans:1,explain:'選項 B 正確。Se 和 Sp 是試驗固有屬性（不隨盛行率改變）。PPV=Se×prev/[Se×prev+(1−Sp)(1−prev)]，含有 prev → 隨盛行率改變。選項 C 錯：即使 Sp=0.99，在 prev=0.1% 的族群 PPV 也可能只有 9%（見 HIV 篩查例子）。選項 D 錯：高盛行率時 NPV 反而降低（更多真正有病者被錯判陰性）。'},
+// ── 計算題（5題）
+{id:'q16',type:'calc',topic:'迴歸分析',diff:'★★★',
+q:'某多元邏輯迴歸分析 COPD 10 年風險，吸菸量（每包/天）的係數 β = 0.03890，SE(β) = 0.01189。\n\n(A) 計算每增加 1 包/天的勝算比（OR）\n(B) 計算此 OR 的 95% 信賴區間\n(C) 若某人吸菸量增加 2 包，OR 為何？\n(D) 為何不能直接將係數 × 2 來推算 20 年的 COPD 風險模型？',
+sub:'公式：OR = exp(β)；95% CI = exp(β ± 1.96 × SE)；多倍效應：exp(k × β)',
+ans:`(A) OR（每增加 1 包/天）：
+OR = exp(0.03890) = 1.040
+解讀：每天多吸 1 包，COPD 10 年發生的勝算增加約 4%
+
+(B) OR 的 95% 信賴區間：
+ln(OR) 的 95% CI = 0.03890 ± 1.96 × 0.01189 = 0.03890 ± 0.02329 = (0.01561, 0.06219)
+OR 的 95% CI = (exp(0.01561), exp(0.06219)) = (1.016, 1.064)
+CI 不含 1 → 統計顯著（z = 0.03890/0.01189 = 3.27，p ≈ 0.001）
+
+(C) 增加 2 包/天的 OR：
+OR = exp(2 × 0.03890) = exp(0.07780) = 1.081（即 1.040² ≈ 1.082）
+95% CI = (exp(2×0.01561), exp(2×0.06219)) = (1.032, 1.132)
+
+(D) 為何不能把係數 × 2 推算 20 年模型：
+邏輯迴歸係數是針對特定時間框架（10 年）的效應估計。
+建立 20 年模型需要 20 年追蹤資料重新建模，因為：
+① 基礎危險率（baseline risk）在 20 年觀察期不同
+② 暴露量（吸菸量）本身可能隨時間改變
+③ 邏輯迴歸不是時間的線性模型
+直接把係數 × 2 沒有統計學根據，截距項也需重新估計。`},
+
+{id:'q17',type:'calc',topic:'生存分析',diff:'★★★',
+q:'23 位癌症病患的追蹤資料如下（生命表 Life Table），請完成計算（計算至小數點後 4 位）：\n\n時間  進入  退出  死亡\n0     23    0     5\n10    18    2     3\n20    13    1     3\n30    9     0     4\n40    5     1     3\n50    1     0     0\n60    1     1     0',
+sub:'暴露人數 n\' = n_entering − (n_withdrawn / 2)；死亡比例 q = deaths/n\'；存活比例 p = 1−q；累積存活率 S(t) = 前一個 S × p',
+ans:`生命表計算（S(0初始) = 1）：
+
+時間  進入  退出  n'       死亡  q        p        S(t)
+0     23    0     23.0     5     0.2174   0.7826   0.7826
+10    18    2     17.0     3     0.1765   0.8235   0.6445
+20    13    1     12.5     3     0.2400   0.7600   0.4898
+30    9     0      9.0     4     0.4444   0.5556   0.2721
+40    5     1      4.5     3     0.6667   0.3333   0.0907
+50    1     0      1.0     0     0.0000   1.0000   0.0907
+60    1     1      0.5     0     0.0000   1.0000   0.0907
+
+計算細節（以第 10 行為例）：
+n' = 18 − 2/2 = 17.0
+q = 3/17 = 0.1765；p = 1 − 0.1765 = 0.8235
+S(10) = 0.7826 × 0.8235 = 0.6445
+
+第 40 行：n' = 5 − 1/2 = 4.5（退出者平均暴露半個時間區間）
+q = 3/4.5 = 0.6667；S(40) = 0.2721 × 0.3333 = 0.0907`},
+
+{id:'q18',type:'calc',topic:'基礎統計',diff:'★★',
+q:'某診斷試驗評估急性心肌梗塞（AMI）：敏感度（Se）= 85%，特異度（Sp）= 92%。\n\n(A) 計算急診（盛行率 prev = 15%）的 PPV 和 NPV\n(B) 計算社區健康篩查（prev = 1%）的 PPV 和 NPV\n(C) 計算 LR+（陽性似然比）並解釋臨床意義\n(D) 為何 LR 比 PPV/NPV 更常用於描述試驗本身的性能？',
+sub:'PPV = Se×prev/[Se×prev+(1−Sp)(1−prev)]；NPV = Sp×(1−prev)/[Sp×(1−prev)+(1−Se)×prev]；LR+ = Se/(1−Sp)',
+ans:`LR+ = 0.85/(1−0.92) = 0.85/0.08 = 10.6；LR− = 0.15/0.92 = 0.163
+
+(A) 急診（prev = 0.15）：
+PPV = 0.85×0.15/[0.85×0.15+0.08×0.85] = 0.1275/0.1955 = 0.652（65.2%）
+NPV = 0.92×0.85/[0.92×0.85+0.15×0.15] = 0.782/0.8045 = 0.972（97.2%）
+
+(B) 社區篩查（prev = 0.01）：
+PPV = 0.85×0.01/[0.85×0.01+0.08×0.99] = 0.0085/0.0877 = 0.097（9.7%）
+NPV = 0.92×0.99/[0.92×0.99+0.15×0.01] = 0.9108/0.9123 = 0.998（99.8%）
+
+(C) LR+ = 10.6 的臨床意義：
+LR+ > 10 = 強力陽性似然比。
+Post-test odds = Pre-test odds × LR+
+急診：Pre-test odds = 0.15/0.85 = 0.176 → Post-test odds = 0.176 × 10.6 = 1.87 → Post-test prob = 65% ≈ PPV
+
+(D) LR 比 PPV/NPV 更好描述試驗性能的原因：
+LR+ = Se/(1−Sp)，只含 Se 和 Sp，不含 prev。
+PPV 和 NPV 隨盛行率大幅波動（同一試驗：急診 PPV=65% vs 社區 9.7%）。
+LR 是試驗固有屬性，可跨不同盛行率的族群通用，並可用 Bayes 公式更新診斷機率。`},
+
+{id:'q19',type:'calc',topic:'迴歸分析',diff:'★★★',
+q:'某 Poisson 迴歸比較「已戒菸 20 年以上（FS）」vs「目前吸菸者（CS）」的全因死亡率。\n\nFS 組：死亡 1707 人，觀察人年 336,177\nCS 組：死亡 3602 人，觀察人年 420,761\n\n(A) 計算粗率比（Crude Rate Ratio, CRR）\n(B) 多元 Poisson 迴歸後 β_FS = −1.079（SE=0.043），計算年齡調整後的 IRR 及 95% CI\n(C) 解釋為何調整年齡後，率比從 0.593 大幅下降至約 0.340',
+sub:'CRR = Rate₁/Rate₂；IRR = exp(β)；95% CI = exp(β ± 1.96 × SE)',
+ans:`(A) 粗率比（CRR）：
+FS 死亡率 = 1707/336177 = 0.005078（每人年）
+CS 死亡率 = 3602/420761 = 0.008560（每人年）
+CRR = 0.005078/0.008560 = 0.593
+
+(B) 年齡調整後 IRR：
+IRR = exp(−1.079) = 0.340
+95% CI = exp(−1.079 ± 1.96 × 0.043) = exp(−1.079 ± 0.084)
+        = (exp(−1.163), exp(−0.995))
+        = (0.313, 0.370)
+解讀：調整年齡後，戒菸 20 年以上者死亡率僅為目前吸菸者的 34%（降低 66%）
+
+(C) 調整前後差異（0.593 vs 0.340）的解釋：
+年齡是混淆因子：戒菸 20 年以上者通常較年長，而年齡本身提高死亡率。
+未調整時，年齡造成的死亡率增加抵消了戒菸的保護效應 → 粗率比偏向 1；
+在相同年齡下比較（0.340）才是戒菸本身的效應。完整討論見第 25 題。`},
+
+{id:'q20',type:'calc',topic:'標準化與加權',diff:'★★',
+q:'比較兩城市的年齡標準化死亡率（標準人口：0-64 歲佔 70%，≥65 歲佔 30%）：\n\n城市 A：0-64 歲 100 萬人，死亡率 3.0‰；≥65 歲 20 萬人，死亡率 40.0‰\n城市 B：0-64 歲  60 萬人，死亡率 3.5‰；≥65 歲 40 萬人，死亡率 38.0‰\n\n(A) 計算兩城市粗死亡率 (B) 計算直接標準化率（DSR） (C) 說明粗率比較為何可能誤導',
+sub:'粗死亡率 = 總死亡數/總人口；DSR = Σ(各層特定率 × 標準人口比例)',
+ans:`(A) 粗死亡率：
+城市 A：死亡 = 100萬×3.0‰ + 20萬×40.0‰ = 3,000+8,000 = 11,000；粗率 = 11,000/1,200,000 = 9.17‰
+城市 B：死亡 = 60萬×3.5‰ + 40萬×38.0‰ = 2,100+15,200 = 17,300；粗率 = 17,300/1,000,000 = 17.30‰
+
+(B) 直接標準化率（DSR）：
+城市 A：DSR = 3.0×0.70 + 40.0×0.30 = 2.10 + 12.00 = 14.10‰
+城市 B：DSR = 3.5×0.70 + 38.0×0.30 = 2.45 + 11.40 = 13.85‰
+
+(C) 粗率比較的誤導：
+粗死亡率：A(9.17‰) 遠低於 B(17.30‰) → 城市 A 看起來健康得多
+DSR：    A(14.10‰) 略高於 B(13.85‰) → 標準化後城市 A 反而稍高！
+
+原因：城市 A 年齡結構偏年輕（老年僅 17%）；城市 B 年齡結構偏老（老年 40%）。
+城市 B 的高粗死亡率大部分來自老年人口多，而非城市本身健康狀況差。
+DSR 消除年齡結構差異後，兩城市死亡率幾乎相同（城市 A 甚至微高），結論接近反轉。`},
+// ── 解釋題（5題）
+{id:'q21',type:'exp',topic:'迴歸分析',diff:'★★',
+q:'某 ANCOVA 分析：依變數 = 嬰兒出生體重（磅），組別 X（1=不吸菸，2=戒菸，3=吸菸），共變數 c = 母親年齡。結果：\n\n截距=3.785，β_group1=0.839（SE=0.316，p=0.008），β_group2=−0.003（p=0.993），β_group3=0（參照），β_age=0.113（SE=0.038，p=0.003），共變數均值 c̄=28.72\n\n請：(A) 說明應驗證哪個假設及方法 (B) 解釋 β_group1=0.839 的意義 (C) 計算戒菸組（x=2）和不吸菸組（x=1）的估計邊際均值',
+ans:`(A) ANCOVA 的平行斜率假設（Homogeneity of Regression Slopes）：
+
+ANCOVA 假設共變數（母親年齡）與依變數（出生體重）的關係在各組斜率相同。
+驗證方法：在模型中加入交互作用項（組別 × 母親年齡）：
+Y = β₀ + β_group + β_age×c + β_interaction×(group×c) + ε
+若 β_interaction 達顯著（p < 0.05）→ 平行斜率假設違反，各組年齡效應不同，
+調整後均值比較需更謹慎解讀，或考慮分層分析。
+
+(B) β_group1 = 0.839 的解釋：
+「在控制母親年齡（調整到相同年齡水準）後，不吸菸組（組 1）的嬰兒出生體重
+平均比吸菸組（組 3，參照組）高 0.839 磅（SE=0.316，p=0.008）。」
+戒菸組（β=−0.003，p=0.993）：調整年齡後，戒菸組與吸菸組出生體重幾乎相同。
+
+(C) 計算估計邊際均值（以共變數均值 c̄=28.72 代入）：
+
+戒菸組（x=2）：
+Ŷ(x=2) = 3.785 + (−0.003) + 0.113 × 28.72
+        = 3.785 − 0.003 + 3.245 = 7.027 ≈ 7.03 磅
+
+不吸菸組（x=1）：
+Ŷ(x=1) = 3.785 + 0.839 + 0.113 × 28.72
+        = 3.785 + 0.839 + 3.245 = 7.869 ≈ 7.87 磅
+
+驗證吸菸組（x=3，參照）：
+Ŷ(x=3) = 3.785 + 0 + 3.245 = 7.030 ≈ 7.03 磅（與戒菸組幾乎相同，呼應 β_group2 ≈ 0）`},
+
+{id:'q22',type:'exp',topic:'生存分析',diff:'★★★',
+q:'某研究比較免疫治療（IT）vs 化療（CT）對非小細胞肺癌的存活效益。KM 曲線在第 10 個月交叉（前期 CT 較好，後期 IT 較好）。\n\nLog-rank test：χ²(1) = 0.84，p = 0.36（不顯著）\nRMST（τ = 36 個月）：IT = 22.4 個月，CT = 19.6 個月，差異 2.8 個月（95% CI: 0.3–5.3，p = 0.029）\n\n請解釋：(A) 為何 log-rank 不顯著但 RMST 顯著？ (B) RMST 差異 2.8 個月的正確解釋 (C) 若仍要用 Cox PH 分析，應如何處理曲線交叉？',
+ans:`(A) Log-rank 不顯著但 RMST 顯著的原因：
+
+Log-rank 在比例風險（PH）成立時檢定力最高；PH 不成立時檢定仍有效（型 I 錯誤正確），但檢定力可能大降。
+KM 曲線交叉 → PH 假設嚴重違反：
+• 前 10 個月：CT 優於 IT（HR < 1，CT 有利）
+• 10 個月後：IT 優於 CT（HR > 1，IT 有利）
+
+Log-rank 統計量：= Σ早期（正數，偏向 CT）+ Σ後期（負數，偏向 IT）
+→ 正負貢獻相互抵消 → 統計量接近 0 → p = 0.36（假性不顯著）
+
+RMST：計算 KM 曲線在 [0, 36 個月] 下的面積差（平均存活時間差）。
+不受 PH 假設限制，能整合整段追蹤期間的存活差異，
+IT 組 RMST = 22.4 個月 vs CT 組 19.6 個月 → 差異 2.8 個月（p=0.029）。
+
+(B) RMST 差異 2.8 個月的正確解釋：
+「在 36 個月的追蹤期內，接受免疫治療的病患平均存活時間比化療長 2.8 個月
+（95% CI: 0.3–5.3 個月，p=0.029）。」
+注意：① 這是平均存活時間的差異，不是某時間點存活率的比較 ② τ 需事先設定。
+
+(C) KM 曲線交叉時的 Cox PH 分析處理：
+
+方法 1：加入時間交互作用項（Time-varying coefficient）
+h(t|X) = h₀(t) × exp[β(t) × Drug]，β(t) = β₀ + β₁ × log(t)
+→ 允許 HR 隨時間改變，可估計前期和後期各自的 HR
+
+方法 2：Piecewise Cox（分段 Cox 模型）
+以 10 個月為切割：0–10 個月一段，10–36 個月另一段，各段估計獨立 HR
+→ 明確量化 IT 在後期的優勢
+
+方法 3：Flexible Parametric Survival Models（Royston-Parmar）
+允許基線危險函數和共變數效應均為時間的平滑函數，比分段法更靈活
+
+報告建議：同時呈現 KM 曲線（視覺化）+ RMST（主要分析）+ Piecewise Cox（量化前後期 HR）。`},
+
+{id:'q23',type:'exp',topic:'因果推論',diff:'★★★',
+q:'某回溯性世代研究評估 statins 對 2 型糖尿病患全因死亡率的影響。研究納入「在研究追蹤期間曾使用 statins 累積達 1 年以上」者為暴露組（n=1,200），未使用者為對照組（n=800）。KM 分析：statin 組 5 年存活率 82%，對照組 65%（p<0.001）。\n\n研究結論：「Statins 顯著降低 2 型糖尿病患的全因死亡率。」\n\n請批判性評析此研究的方法學問題，並建議正確的分析方式。',
+ans:`本研究存在嚴重的方法學問題，結論不可靠。
+
+【核心問題 1：不朽時間偏差（Immortal Time Bias）— 最嚴重】
+暴露定義：「研究期間曾使用 statins 累積達 1 年以上」
+問題機制：要被歸類為「暴露組」，病患必須先存活足夠長才能累積 1 年使用。
+這段在基線到累積滿 1 年的期間，病患必然存活——對暴露組是「不朽時間」。
+這段時間被計入暴露組的存活追蹤，人為延長存活時間 → 假性保護效應。
+
+【問題 2：Healthy Survivor Bias（健康存活者偏差）】
+能持續服用 statins ≥ 1 年的病患，健康狀況和依從性系統性優於對照組。
+（無法耐受副作用或病情惡化後停藥者被排除）→ 選擇偏差，高估保護效應。
+
+【問題 3：指徵混淆（Confounding by Indication）】
+有心血管高風險的病患更可能被開立 statins，但心血管風險本身也預測死亡。
+未調整混淆因子 → 效應估計有偏差（方向不定）。
+
+【正確分析方法建議】
+
+方法 1（首選）：時依暴露（Time-varying exposure）
+• T₀ = 世代納入日（所有人同一起點，不等「用滿 1 年」才分組）
+• 暴露：time-varying covariate（每個時間點更新是否正在使用 statin）
+• 分析：Extended Cox 模型（時依共變數）+ IPTW 校正混淆
+
+方法 2：目標試驗模擬（Target Trial Emulation）
+Sequential trial approach + IPTW 校正：每個月建立輪次試驗，IPTW 校正
+
+方法 3：活性比較劑新使用者設計
+• 納入：研究前 6 個月無降血脂藥記錄的新使用者；T₀ = 第一次取藥日
+• 以其他降血脂藥（如 fibrate）為活性對照（相似適應症），降低指徵混淆
+
+結論：現有研究的 82% vs 65% 五年存活率差異，很可能大部分來自不朽時間偏差，
+而非 statins 的真實效益。研究結論在方法學修正前不成立。`},
+
+{id:'q24',type:'exp',topic:'基礎統計',diff:'★★',
+q:'某研究調查 300 位母親（生育 1–5 胎）出生序位（birth order）與嬰兒出生體重的關係。簡單線性迴歸分析後，出生序位的 t 統計量 = 3.61（p < 0.001）。\n\n研究者結論：「有強力統計證據顯示出生序位與出生體重呈正相關。」\n\n請評析此結論是否有方法學問題，若有，建議正確的分析方式。',
+ans:`此研究存在重要的統計方法問題，結論可能不可靠。
+
+【核心問題：資料非獨立（Non-independence / Clustering）】
+研究設計：同一位母親的多個孩子（最多 5 胎）被分別計為觀測值。
+線性迴歸假設「觀測值獨立」，但同一母親的孩子共享遺傳、母親體型、社經地位等因素
+→ 同一母親的孩子的出生體重是正相關的（clustering / 巢狀結構）。
+
+統計後果：
+• 違反獨立性 → 殘差有正相關（within-cluster correlation）
+• OLS 的 SE 失準 → t = 3.61 與 p 值不可信
+
+注意 SE 偏差的方向：
+• Design Effect = 1 + (m−1)×ICC 適用於「同一母親內都相同」的變數（如母親年齡、吸菸）→ OLS 低估 SE
+• 出生序位是「同一母親內會變動」的變數：調整母親層級差異後反而更精確，OLS 的 SE 可能是高估
+  （Scott & Holt, JASA 1982）
+→ 不能用 DEFF 直接把 t 打折；要用正確模型重新估計
+
+【正確的分析方法】
+
+方法 1（建議首選）：線性混合效應模型（LMM）
+固定效應：出生序位（+ 母親年齡、吸菸、BMI 等協變數）
+隨機效應：母親層級的隨機截距（random intercept per mother）
+→ 正確處理同一母親多胎的相關結構
+
+方法 2：GEE（Generalized Estimating Equations）
+以母親為 cluster，指定 exchangeable 工作相關矩陣
+使用 Sandwich SE（robust SE）校正 clustering 效應
+
+方法 3：Cluster-robust Standard Errors
+在 OLS 框架下使用 Huber-White cluster-robust SE（最簡單但不如 LMM 充分）
+
+【結論評析】
+t=3.61（p<0.001）的結論建立在獨立性假設上，但此假設被違反。
+需用正確處理 clustering 的方法重新分析後才能確認顯著性。`},
+
+{id:'q25',type:'exp',topic:'標準化與加權',diff:'★★★',
+q:'某研究分析 Nurses\' Health Study 的吸菸與死亡率資料，比較「已戒菸 20 年以上」vs「目前吸菸者」：\n\n粗率比（Crude RR）= (1707/336,177) / (3602/420,761) = 0.593\n年齡調整後率比（Poisson 迴歸）= 0.340\n\n請解釋：(A) 為何調整前後率比差異如此之大？ (B) 多元 Poisson 迴歸如何調整混淆？ (C) 若只報告粗率比，會得出什麼錯誤結論？',
+ans:`(A) 調整前後率比差異（0.593 vs 0.340）的解釋：
+
+年齡是強力的混淆因子，使粗率比偏向虛無值 1（toward the null）：
+• 暴露-混淆的關聯：「已戒菸 20 年以上」者必須活得夠長才能戒菸 20 年 → 年齡較大；目前吸菸者包含年輕吸菸者
+• 混淆-結果的關聯：年齡越大 → 死亡率越高（獨立於吸菸狀態）
+
+未調整年齡時：戒菸組因年齡較大，死亡率本來就較高。年齡的「死亡率增加」抵消了戒菸的保護效應
+→ 粗率比 0.593 低估了戒菸的真實保護效益
+
+調整年齡後：在相同年齡層比較，戒菸組的死亡率優勢更明顯
+→ IRR 從 0.593 大幅下降至 0.340，才是戒菸本身的效應
+
+量化混淆程度：調整後率比較粗率比改變約 43%（change-in-estimate：1 − 0.340/0.593 = 0.43）
+
+(B) 多元 Poisson 迴歸如何調整混淆：
+Poisson 迴歸模型（加入 offset=ln 人年數）：
+ln(死亡率) = β₀ + β_FS×(戒菸組) + β_age×年齡 + β_BMI×BMI + ⋯
+
+「調整」的統計意義：在固定年齡、BMI 等共變數相同的條件下，比較戒菸組 vs 吸菸組的死亡率。
+等效於：在年齡相近的亞組內分別比較，再加權加總。
+
+β_FS = ln(IRR) = ln(0.340) = −1.079
+解讀：「在年齡、BMI 等條件相同時，已戒菸 20 年以上者的死亡率為目前吸菸者的 34%」
+
+(C) 若只報告粗率比的錯誤結論：
+粗率比 = 0.593 → 「戒菸 20 年以上者死亡率降低 41%」
+年齡調整後 = 0.340 → 「實際上降低 66%」
+
+錯誤 1：嚴重低估戒菸的保護效應（41% vs 66%）
+錯誤 2：錯誤的政策意涵：低估戒菸介入的成本效益，可能影響戒菸政策的優先順序
+錯誤 3：如果研究中戒菸組比吸菸組年輕（相反方向），粗率比可能顯示過高保護效應（偏離虛無值，away from the null）
+
+結論：觀察性研究中，不調整混淆因子的粗率幾乎不應作為因果效應估計，
+必須進行多變數調整，並明確說明調整的變數和方法。`},
+];// end QUESTIONS
+
+// ── STATE ──────────────────────────────────────────────────
+const LS_V='biostat_v2_vis',LS_Q='biostat_v2_quiz';
+let visited=new Set(JSON.parse(localStorage.getItem(LS_V)||'[]'));
+let quizState=JSON.parse(localStorage.getItem(LS_Q)||'{}');
+let expanded=new Set(CATS.map(c=>c.id));
+let selId=null,activeTab='concept',search='';
+let mode='learn';
+let selQId=null,qFilter={type:'all',topic:'all'};
+
+function saveV(){localStorage.setItem(LS_V,JSON.stringify([...visited]))}
+function saveQ(){localStorage.setItem(LS_Q,JSON.stringify(quizState))}
+const COPY='<footer class="copy">©Tso KY - All Rights Reserved · v2.1</footer>';
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+// 題目／詳解：用空白對齊的表格列（一行裡有兩段以上連續空白）保留空白不折行
+function fmtQ(s){return esc(s).split('\n').map(l=>/( {2,}\S+){2,}/.test(l)?`<span class="tbl">${l}</span>`:l).join('<br>')}
+
+function fmtText(txt){
+  const out=[];
+  String(txt||'').split(/\n\s*\n/).forEach(block=>{
+    const lines=block.split('\n').filter(l=>l.trim()!=='');if(!lines.length)return;
+    let i=0;const bullet=l=>/^\s*[•·\-]\s?/.test(l);
+    const m=lines[0].match(/^【(.+?)】\s*(.*)$/);
+    if(m){out.push(`<h3 class="p-h"><span class="tag">${esc(m[1])}</span>${esc(m[2])}</h3>`);i=1;}
+    else if(lines.length>1&&!bullet(lines[0])&&lines[0].length<=40&&lines.slice(1).some(bullet)){out.push(`<h3 class="p-h">${esc(lines[0].replace(/[：:]\s*$/,''))}</h3>`);i=1;}
+    let ul=[],para=[];
+    const flushU=()=>{if(ul.length){out.push(`<ul>${ul.map(x=>`<li>${x}</li>`).join('')}</ul>`);ul=[];}};
+    const flushP=()=>{if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[];}};
+    for(;i<lines.length;i++){const l=lines[i];
+      if(bullet(l)){flushP();ul.push(esc(l.replace(/^\s*[•·\-]\s?/,'')).replace(/ {2}/g,'&emsp;'));}
+      else{flushU();para.push(esc(l).replace(/ {2}/g,'&emsp;'));}}
+    flushU();flushP();
+  });
+  return out.join('');
+}
+function switchMode(m){
+  mode=m;
+  document.body.classList.toggle('quiz',m==='quiz');
+  document.getElementById('btn-learn').classList.toggle('active',m==='learn');
+  document.getElementById('btn-quiz').classList.toggle('active',m==='quiz');
+  document.getElementById('sidebar').style.display=m==='learn'?'':'none';
+  if(m==='quiz') selQId=null;
+  renderMain();
+}
+
+// ── LEARN ──────────────────────────────────────────────────
+function filteredTopics(){
+  const q=search.trim().toLowerCase();
+  if(!q) return TOPICS;
+  return TOPICS.filter(t=>t.title.toLowerCase().includes(q)||t.keys.some(k=>k.toLowerCase().includes(q))||(t.concept||'').toLowerCase().includes(q));
+}
+
+function renderNav(){
+  const ft=filteredTopics();let h='';
+  CATS.forEach(cat=>{
+    const topics=ft.filter(t=>t.cat===cat.id);if(!topics.length) return;
+    const isE=expanded.has(cat.id);
+    h+=`<button class="cat-header" data-cat="${cat.id}"><span class="cat-dot" style="background:${cat.hex}"></span>${esc(cat.label)}<span class="cat-arrow${isE?' open':''}">▶</span></button>`;
+    if(isE) topics.forEach(t=>{
+      const isA=selId===t.id,isV=visited.has(t.id);
+      h+=`<button class="topic-btn${isA?' active':''}${isV?' visited':''}" data-topic="${t.id}"><span class="vis-dot" style="background:${cat.hex}"></span>${esc(t.title)}</button>`;
+    });
+  });
+  document.getElementById('nav').innerHTML=h;
+  const pct=Math.round(visited.size/TOTAL*100);
+  document.getElementById('prog-text').textContent=`${visited.size}/${TOTAL}`;
+  document.getElementById('pb').style.width=pct+'%';
+}
+
+function renderMain(){
+  const main=document.getElementById('main');
+  if(mode==='quiz'){renderQuiz(main);return;}
+  if(!selId){main.innerHTML=renderWelcome();bindWelcome();renderNav();bindNav();return;}
+  const t=T[selId];const cat=CATS.find(c=>c.id===t.cat);
+  const related=(t.related||[]).map(rid=>{const rt=T[rid];if(!rt)return'';const rc=CATS.find(c=>c.id===rt.cat);return`<button class="related-chip" data-topic="${rid}"><span class="rc-bar" style="background:${rc.hex}"></span>${esc(rt.title)}</button>`;}).join('');
+  const secs=[{k:'concept',l:'概念說明'},{k:'formulas',l:'公式'},{k:'case',l:'臨床案例'},{k:'pitfalls',l:'常見誤用'},{k:'related',l:'相關主題'}];
+  const sec=(k,l,inner,cls='')=>`<section class="sec ${cls}" id="sec-${k}" data-sec="${k}"><h2 class="sec-h">${l}</h2>${inner}</section>`;
+  const formulas=`<table class="formula-table">${t.formulas.map(f=>`<tr><td class="fl">${esc(f.l)}</td><td class="fe">${esc(f.e)}</td></tr>`).join('')}</table>`;
+  const pitfalls=`<ol class="pitfall-list">${t.pitfalls.map(p=>`<li class="pitfall-item">${esc(p)}</li>`).join('')}</ol>`;
+  const idx=TOPICS.findIndex(x=>x.id===t.id);const prev=TOPICS[idx-1],next=TOPICS[idx+1];
+  main.innerHTML=`<div class="article">
+    <header class="a-head"><span class="cat-badge" style="background:${cat.hex}18;color:${cat.hex}">${esc(cat.label)}</span><h1 class="c-title">${esc(t.title)}</h1>
+      ${t.keys&&t.keys.length?`<p class="a-keys">${t.keys.map(esc).join('、')}</p>`:''}</header>
+    <nav class="sec-nav" aria-label="本頁段落">${secs.map((x,i)=>`<button data-jump="${x.k}"${i===0?' class="on"':''}>${x.l}</button>`).join('')}</nav>
+    <div class="a-grid">
+      <div class="col-main">
+        ${sec('concept','概念說明',`<div class="prose">${fmtText(t.concept)}</div>`,'o1')}
+        ${sec('case','臨床案例',`<div class="case-block">${fmtText(t.caseText)}</div>`,'o3')}
+        ${sec('related','相關主題',related?`<div class="related-grid">${related}</div>`:`<p class="empty">這個主題沒有列出相關主題。</p>`,'o5')}
+        <div class="pager o6">${prev?`<button data-topic="${prev.id}" class="pg"><small>上一個主題</small>${esc(prev.title)}</button>`:'<span></span>'}${next?`<button data-topic="${next.id}" class="pg pg-r"><small>下一個主題</small>${esc(next.title)}</button>`:''}</div>${COPY}
+      </div>
+      <aside class="rail">
+        ${sec('formulas','公式',formulas,'o2')}
+        ${sec('pitfalls','常見誤用',pitfalls,'o4')}
+      </aside>
+    </div></div>`;
+  main.scrollTop=0;
+  if(window.matchMedia('(max-width:760px)').matches){const top=main.getBoundingClientRect().top+window.scrollY-44;if(window.scrollY>top||window._picked)window.scrollTo({top});}
+  window._picked=true;
+  bindContent();renderNav();bindNav();
+}
+
+function renderWelcome(){
+  const tiles=CATS.map(c=>{
+    const total=TOPICS.filter(t=>t.cat===c.id).length;
+    const vis=TOPICS.filter(t=>t.cat===c.id&&visited.has(t.id)).length;
+    return`<div class="cat-tile" data-wcat="${c.id}"><div class="ct-bar" style="background:${c.hex}"></div><div class="ct-name">${esc(c.label)}</div><div class="ct-sub">${vis}/${total} 已瀏覽</div></div>`;
+  }).join('');
+  const sugs=SUGGEST.map(s=>`<div class="suggest-item"><span class="suggest-tag">${esc(s.tag)}</span><div><div class="suggest-name">${esc(s.name)}</div><span class="suggest-text">${esc(s.desc)}</span></div></div>`).join('');
+  return`<div class="welcome"><div class="w-eyebrow">生物統計學習導覽</div><div class="w-title">選擇你要學習的主題</div><div class="w-desc">涵蓋 7 大分類、共 ${TOTAL} 個主題，從基礎統計（含機率論、診斷試驗、流行病學測量指標）到進階因果推論（IPTW、複製人研究、目標試驗模擬）與標準化加權。<br>臨床案例中的數字多為教學示意，並非原研究的實際結果。</div><div class="cat-grid">${tiles}</div><div class="suggest-box"><div class="suggest-title">進階延伸建議（可選擇性加入）</div><div class="suggest-list">${sugs}</div></div>${COPY}</div>`;
+}
+
+// ── QUIZ ───────────────────────────────────────────────────
+function getFilteredQ(){
+  return QUESTIONS.filter(q=>{
+    if(qFilter.type!=='all'&&q.type!==qFilter.type) return false;
+    if(qFilter.topic!=='all'&&q.topic!==qFilter.topic) return false;
+    return true;
+  });
+}
+
+function renderQuiz(main){
+  const fq=getFilteredQ();
+  const done=Object.keys(quizState).length;
+  const correct=Object.values(quizState).filter(s=>s.correct===true).length;
+  const mcDone=Object.values(quizState).filter(s=>s.chosen!=null).length; // 正確率只算選擇題
+  const pct=mcDone>0?Math.round(correct/mcDone*100):0;
+  const topics=[...new Set(QUESTIONS.map(q=>q.topic))];
+  const typeMap={all:'全部類型',mc:'選擇題',calc:'計算題',exp:'解釋題'};
+  const tbCls={mc:'tb-mc',calc:'tb-calc',exp:'tb-exp'};
+  const tbL={mc:'選擇',calc:'計算',exp:'解釋'};
+  const qListH=fq.map((q,i)=>{
+    const st=quizState[q.id];
+    const dc=st?(st.correct===true?'sc':st.correct===false?'sw':'ss'):'ss';
+    return`<div class="q-item${selQId===q.id?' active':''}" data-qid="${q.id}"><span class="q-num">${i+1}</span><span class="q-preview">${esc(q.q.substring(0,40)+(q.q.length>40?'...':''))}</span><span class="${tbCls[q.type]}">${tbL[q.type]}</span><span class="q-status ${dc}"></span></div>`;
+  }).join('');
+  let rightH='';
+  if(!selQId){
+    const mc=QUESTIONS.filter(q=>q.type==='mc').length;
+    const calc=QUESTIONS.filter(q=>q.type==='calc').length;
+    const exp=QUESTIONS.filter(q=>q.type==='exp').length;
+    rightH=`<div class="quiz-home"><div class="qh-title">考試練習</div><div class="qh-desc">題目參照成大醫學院進階生物統計考試風格，涵蓋選擇題（觀念辨析）、計算題（步驟推導）與解釋題（研究批判）。<br><br>選擇題：點選選項後即顯示答對/錯及詳解。計算/解釋題：點選「顯示詳解」展開完整步驟。點選左側題目開始作答。</div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${mc}</div><div class="qh-label">選擇題</div></div><div class="qh-card"><div class="qh-num">${calc}</div><div class="qh-label">計算題</div></div><div class="qh-card"><div class="qh-num">${exp}</div><div class="qh-label">解釋題</div></div></div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${done}</div><div class="qh-label">已作答</div></div><div class="qh-card"><div class="qh-num">${correct}</div><div class="qh-label">答對</div></div><div class="qh-card"><div class="qh-num">${pct}%</div><div class="qh-label">選擇題正確率</div></div></div><button class="reset-btn" id="reset-quiz">重置所有作答記錄</button>${COPY}</div>`;
+  } else {
+    rightH=renderQuestion(fq);
+  }
+  main.innerHTML=`<div class="quiz-wrap"><div class="quiz-left"><div class="quiz-filter"><label>題型</label><select id="qf-type">${Object.entries(typeMap).map(([v,l])=>`<option value="${v}"${qFilter.type===v?' selected':''}>${l}</option>`).join('')}</select><label>主題</label><select id="qf-topic"><option value="all"${qFilter.topic==='all'?' selected':''}>全部主題</option>${topics.map(t=>`<option value="${t}"${qFilter.topic===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="quiz-stats"><span><span class="stat-num">${done}</span> 已答</span><span><span class="stat-num">${correct}</span> 答對</span><span title="選擇題正確率"><span class="stat-num">${pct}%</span></span></div><div class="q-list">${qListH}</div></div><div class="quiz-right">${rightH}</div></div>`;
+  bindQuiz(fq);
+}
+
+function renderQuestion(fq){
+  const q=QUESTIONS.find(qq=>qq.id===selQId);if(!q) return '';
+  const tbCls={mc:'tb-mc',calc:'tb-calc',exp:'tb-exp'};
+  const tbL={mc:'選擇題',calc:'計算題',exp:'解釋題'};
+  const st=quizState[q.id];
+  const fqIds=fq.map(qq=>qq.id);const ci=fqIds.indexOf(selQId);
+  let body='';
+  if(q.type==='mc'){
+    const answered=st!=null&&st.chosen!=null;
+    body=`<div class="options">${q.opts.map((opt,i)=>{
+      let cls='opt';if(answered){if(i===q.ans)cls+=' correct';else if(st.chosen===i)cls+=' wrong';}
+      return`<button class="${cls}"${answered?' disabled':''} data-opt="${i}"><span class="opt-label">${['A','B','C','D'][i]}.</span>${esc(opt)}</button>`;
+    }).join('')}</div>${answered?`<div class="explain-box"><div class="explain-label">詳解</div>${esc(q.explain)}</div>`:''}`;
+  } else {
+    body=`${q.sub?`<div class="q-sub">${esc(q.sub).replace(/\n/g,'<br>')}</div>`:''}<button class="answer-btn" id="show-ans">顯示詳解</button><div class="answer-box" id="ans-box"><div class="ans-label">詳解</div><div class="calc-step">${fmtQ(q.ans)}</div></div>`;
+  }
+  return`<div class="q-header"><span class="${tbCls[q.type]}" style="padding:2px 8px;font-size:11px">${tbL[q.type]}</span><span style="font-size:11px;padding:2px 8px;border-radius:4px;background:#f1f0ec;color:#374151">${esc(q.topic)}</span><span style="font-size:12px;color:var(--light)">${esc(q.diff)}</span></div>
+  <div class="q-text">${fmtQ(q.q)}</div>
+  ${body}
+  <div class="q-nav">
+    ${ci>0?`<button id="q-prev">← 上一題</button>`:''}
+    <button id="q-home" style="margin-left:auto">題目列表</button>
+    ${ci<fq.length-1?`<button class="primary" id="q-next">下一題 →</button>`:''}
+  </div>`;
+}
+
+// ── BIND ───────────────────────────────────────────────────
+function bindNav(){
+  // 只綁側欄：內文的相關主題／上下頁由 bindContent 綁，兩邊都綁會觸發兩次
+  document.querySelectorAll('#nav [data-cat]').forEach(btn=>{
+    btn.addEventListener('click',()=>{const c=btn.dataset.cat;expanded.has(c)?expanded.delete(c):expanded.add(c);renderNav();bindNav();});
+  });
+  document.querySelectorAll('#nav [data-topic]').forEach(btn=>{
+    btn.addEventListener('click',()=>{const id=btn.dataset.topic;if(!expanded.has(T[id].cat))expanded.add(T[id].cat);selId=id;activeTab='concept';visited.add(id);saveV();renderMain();});
+  });
+}
+function bindContent(){
+  const main=document.getElementById('main');
+  document.querySelectorAll('[data-jump]').forEach(btn=>btn.addEventListener('click',()=>{
+    const el=document.getElementById('sec-'+btn.dataset.jump);if(!el)return;
+    const navH=(document.querySelector('.sec-nav')||{}).offsetHeight||0;
+    if(el.closest('.rail')&&getComputedStyle(el.closest('.rail')).position==='sticky'){el.closest('.rail').scrollTo({top:el.offsetTop-el.closest('.rail').offsetTop,behavior:'smooth'});}
+    else if(main.scrollHeight>main.clientHeight+1) main.scrollTo({top:el.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-navH-8,behavior:'smooth'});
+    else window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-navH-52,behavior:'smooth'});
+    setOn(btn.dataset.jump);
+  }));
+  const setOn=k=>document.querySelectorAll('[data-jump]').forEach(b=>b.classList.toggle('on',b.dataset.jump===k));
+  if(window._spy)window._spy.disconnect();
+  const spyTargets=[...document.querySelectorAll('.col-main .sec, .rail .sec')].filter(el=>!(el.closest('.rail')&&getComputedStyle(el.closest('.rail')).position==='sticky'));
+  window._spy=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).forEach(e=>setOn(e.target.dataset.sec));},{root:(main.scrollHeight>main.clientHeight+1)?main:null,rootMargin:'-15% 0px -70% 0px'});
+  spyTargets.forEach(el=>window._spy.observe(el));
+  document.querySelectorAll('.article [data-topic]').forEach(btn=>{
+    btn.addEventListener('click',()=>{const id=btn.dataset.topic;if(!expanded.has(T[id].cat))expanded.add(T[id].cat);selId=id;activeTab='concept';visited.add(id);saveV();renderMain();});
+  });
+}
+function bindWelcome(){
+  document.querySelectorAll('[data-wcat]').forEach(tile=>{
+    tile.addEventListener('click',()=>{const cat=tile.dataset.wcat;expanded.add(cat);const first=TOPICS.find(t=>t.cat===cat);if(first){selId=first.id;activeTab='concept';visited.add(first.id);saveV();}renderMain();});
+  });
+}
+function bindQuiz(fq){
+  document.getElementById('qf-type')?.addEventListener('change',e=>{qFilter.type=e.target.value;selQId=null;renderMain();});
+  document.getElementById('qf-topic')?.addEventListener('change',e=>{qFilter.topic=e.target.value;selQId=null;renderMain();});
+  document.querySelectorAll('[data-qid]').forEach(item=>{item.addEventListener('click',()=>{selQId=item.dataset.qid;renderMain();});});
+  document.querySelectorAll('[data-opt]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const chosen=parseInt(btn.dataset.opt);
+      const q=QUESTIONS.find(qq=>qq.id===selQId);
+      if(!q||quizState[q.id]?.chosen!=null) return;
+      quizState[q.id]={chosen,correct:chosen===q.ans};saveQ();renderMain();
+    });
+  });
+  document.getElementById('show-ans')?.addEventListener('click',()=>{
+    const box=document.getElementById('ans-box');box.classList.toggle('show');
+    document.getElementById('show-ans').textContent=box.classList.contains('show')?'隱藏詳解':'顯示詳解';
+    if(!quizState[selQId]){quizState[selQId]={correct:null};saveQ();}
+  });
+  const fqIds=fq.map(q=>q.id);const ci=fqIds.indexOf(selQId);
+  document.getElementById('q-prev')?.addEventListener('click',()=>{selQId=fqIds[ci-1];renderMain();});
+  document.getElementById('q-next')?.addEventListener('click',()=>{selQId=fqIds[ci+1];renderMain();});
+  document.getElementById('q-home')?.addEventListener('click',()=>{selQId=null;renderMain();});
+  document.getElementById('reset-quiz')?.addEventListener('click',()=>{if(confirm('確定要重置所有作答記錄？')){quizState={};saveQ();renderMain();}});
+}
+
+document.getElementById('search').addEventListener('input',e=>{
+  search=e.target.value;
+  if(search.trim()){filteredTopics().forEach(t=>expanded.add(t.cat));}
+  renderNav();bindNav();
+});
+
+// Init
+renderMain(); // 內含 renderNav()+bindNav()；原本這裡再綁一次，分類標題會切換兩次＝點了沒反應
+</script>
+</body>
+</html>

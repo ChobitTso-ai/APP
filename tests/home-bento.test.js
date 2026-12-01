@@ -74,7 +74,7 @@ const holes = p => p.evaluate(() => {
        await page.evaluate(() => localStorage.getItem('nckuh_endo_hot')) === 'case-marker');
     ok('icon 填 emoji 也照樣顯示', await page.evaluate(() => iconHtml('🚑') === '🚑' && iconHtml('camera').includes('<svg')));
     ok('不認得的代號當文字顯示、不會變成空白 svg', await page.evaluate(() => iconHtml('nope') === 'nope'));
-    ok('頁首說明：7 個上線、1 個建置中', /7 個工具上線中 · 1 個建置中/.test(await page.$eval('#heroSub', e => e.textContent)));
+    ok('頁首說明：8 個上線、1 個建置中', /8 個工具上線中 · 1 個建置中/.test(await page.$eval('#heroSub', e => e.textContent)));
 
     console.log('— 鍵盤：Tab 到磚塊按 Enter 會開啟 —');
     await page.focus('.tile.feature');
@@ -85,7 +85,7 @@ const holes = p => p.evaluate(() => {
     console.log('— 篩選 —');
     await page.click('#viewSeg [data-view=mobile]');
     let names = await page.$$eval('.app-card:not(.wip) .app-name', ns => ns.map(n => n.childNodes[0].textContent.trim()));
-    ok('手機：只剩四個手機 App', names.length === 4 && names.includes('即時投票') && names.includes('縮網址') && !names.includes('PDF工具箱'), names.join('、'));
+    ok('手機：只剩五個手機 App', names.length === 5 && names.includes('即時投票') && names.includes('縮網址') && names.includes('生物統計學習導覽') && !names.includes('PDF工具箱'), names.join('、'));
     ok('手機：沒有建置中那格（手機的佔位已換成縮網址）', !(await page.$('.tile.wip')));
     ok('手機：有分類說明', await shown(page, '#viewDesc'));
     ok('手機：整齊排列（沒有主角格）', !(await page.$('.tile.feature')));
@@ -93,8 +93,8 @@ const holes = p => p.evaluate(() => {
     names = await page.$$eval('.app-card:not(.wip) .app-name', ns => ns.map(n => n.childNodes[0].textContent.trim()));
     ok('電腦：三個電腦 App', names.length === 3 && names.includes('PDF工具箱'), names.join('、'));
     ok('電腦：建置中只算電腦那格', /1 個工具建置中/.test(await page.$eval('.tile.wip', e => e.textContent)));
-    ok('篩選鈕數字：全部 7／手機 4／電腦 3',
-       (await page.$$eval('#viewSeg .n', ns => ns.map(n => n.textContent))).slice(0, 3).join() === '7,4,3');
+    ok('篩選鈕數字：全部 8／手機 5／電腦 3',
+       (await page.$$eval('#viewSeg .n', ns => ns.map(n => n.textContent))).slice(0, 3).join() === '8,5,3');
     await page.click('#viewSeg [data-view=all]');
 
     console.log('— 搜尋 —');
@@ -261,7 +261,7 @@ const holes = p => p.evaluate(() => {
     ok('開啟圓鈕不是亮白', lum.open < 0.1, lum.open.toFixed(3));
     ok('頁面底色是深色', lum.body < 0.02, lum.body.toFixed(3));
     const ics = await page.$$eval('.tile.app-card:not(.wip)', ts => ts.map(t => t.dataset.ic));
-    ok('每張磚塊都帶色系代號', ics.length === 7 && ics.every(Boolean), ics.join(','));
+    ok('每張磚塊都帶色系代號', ics.length === 8 && ics.every(Boolean), ics.join(','));
     const colors = await page.$$eval('.tile.app-card:not(.wip):not(.feature) .app-icon', es => es.map(e => getComputedStyle(e).color));
     ok('各 App 圖示顏色不同', new Set(colors).size === colors.length, colors.length + ' 種');
     await ctx.close();
