@@ -79,6 +79,8 @@ apps/<代號>/          各個 App（每個一資料夾）
                       CONTENT-SOURCES.md，插圖規格見 docs/handoff/）
   short-link/         縮網址（建立短網址、看點擊次數、產生 QR code；
                       資料存在自己的 Google 試算表，後端網址在 config.js）
+  biostat-guide/      生物統計學習導覽（7 大分類 42 個主題：概念、公式、臨床案例、
+                      常見誤用；25 題考試練習，作答紀錄只存在該瀏覽器）
 s/                    縮網址的公開轉址頁（…/APP/s/?代號；刻意不加登入保護，
                       點的人不用登入）
 manifest.webmanifest  PWA 設定（可加入主畫面）

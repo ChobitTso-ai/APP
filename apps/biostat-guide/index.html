@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+<script>if(localStorage.getItem('nckuh_endo_authed')!=='1')location.replace('../../');</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>生物統計學習導覽 v2</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<title>生物統計學習導覽 v2.1</title>
 <style>
+/* 字型：App 中心規定不連外部 CDN，所以不載 Google Fonts；
+   下面字型堆疊裡的系統字型（PingFang TC／微軟正黑體…）會直接接手。 */
 /* ── reset ── */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-family:'IBM Plex Sans','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;background:#eef0f3;color:#19202e}
@@ -22,6 +24,8 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .mode-btn{padding:0 22px;height:100%;background:none;border:none;border-bottom:2px solid transparent;font-size:13px;font-family:inherit;cursor:pointer;color:var(--muted);margin-bottom:-1px;letter-spacing:.01em;transition:color .15s}
 .mode-btn:hover{color:#19202e}
 .mode-btn.active{color:#19202e;font-weight:500;border-bottom-color:var(--accent)}
+.home-link{margin-left:auto;padding:0 18px;font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.home-link:hover{color:#19202e}
 
 /* ── layout ── */
 .layout{display:flex;flex:1;overflow:hidden}
@@ -139,7 +143,10 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .answer-box{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:16px;font-size:13.5px;line-height:1.75;display:none}
 .answer-box.show{display:block}
 .ans-label{font-size:11px;font-weight:500;color:var(--accent);margin-bottom:8px}
-.calc-step{font-family:var(--mono);font-size:12.5px;background:#f4f6f8;padding:10px 12px;border-radius:3px;margin:10px 0;line-height:1.72}
+.calc-step{font-family:var(--mono);font-size:12.5px;background:#f4f6f8;padding:10px 12px;border-radius:3px;margin:10px 0;line-height:1.72;white-space:pre-wrap;overflow-x:auto}
+.tbl{white-space:pre}
+.q-text{overflow-x:auto}
+.q-text .tbl{font-family:var(--mono);font-size:14px}
 .explain-box{margin-top:1rem;padding:12px 14px;background:#fef9ed;border:1px solid #edcf7a;border-radius:4px;font-size:13px;line-height:1.72;color:#6a4a00}
 .explain-label{font-size:11px;font-weight:500;color:#9a6a00;margin-bottom:6px}
 .q-nav{display:flex;gap:10px;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
@@ -222,6 +229,7 @@ body.quiz .topbar{padding-left:280px}
   body{overflow:auto;height:auto}
   .topbar{padding-left:0!important;position:sticky;top:0;z-index:5}
   .mode-btn{flex:1;padding:0 8px}
+  .home-link{padding:0 10px}
   .layout{flex-direction:column;overflow:visible}
   .sidebar{width:100%;min-width:0;max-height:46vh}
   .main{overflow:visible}
@@ -240,6 +248,7 @@ body.quiz .topbar{padding-left:280px}
 <div class="topbar">
   <button class="mode-btn active" id="btn-learn" onclick="switchMode('learn')">學習（42 主題）</button>
   <button class="mode-btn" id="btn-quiz" onclick="switchMode('quiz')">考試練習（25 題）</button>
+  <a class="home-link" href="../../">← App 中心</a>
 </div>
 <div class="layout">
   <nav class="sidebar" id="sidebar">
@@ -259,6 +268,12 @@ body.quiz .topbar{padding-left:280px}
   <main class="main" id="main"></main>
 </div>
 <script>
+/* 生物統計學習導覽 v2.1（2026-12-01 併入 App 中心）
+   v2.1：登入保護、不載外部字型、← App 中心連結；
+   修正：選了主題後側欄點不動（重繪後沒重新綁定）、分類第一次點不會收合（初始化綁了兩次）、
+   搜尋英文標題要分大小寫、選擇題正確率把計算／解釋題也算進分母、計算題表格的空白被吃掉對不齊；
+   以及內容裡的計算與筆誤。
+   ⚠ 作答紀錄的 localStorage 鍵維持 biostat_v2_*，改了舊紀錄就讀不到。 */
 const CATS=[
   {id:'foundation',label:'基礎統計',hex:'#0d9488'},
   {id:'comparison',label:'比較分析',hex:'#2563eb'},
@@ -1603,6 +1618,8 @@ let selQId=null,qFilter={type:'all',topic:'all'};
 function saveV(){localStorage.setItem(LS_V,JSON.stringify([...visited]))}
 function saveQ(){localStorage.setItem(LS_Q,JSON.stringify(quizState))}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+// 題目／詳解：用空白對齊的表格列（一行裡有兩段以上連續空白）保留空白不折行
+function fmtQ(s){return esc(s).split('\n').map(l=>/( {2,}\S+){2,}/.test(l)?`<span class="tbl">${l}</span>`:l).join('<br>')}
 
 function fmtText(txt){
   const out=[];
@@ -1636,7 +1653,7 @@ function switchMode(m){
 function filteredTopics(){
   const q=search.trim().toLowerCase();
   if(!q) return TOPICS;
-  return TOPICS.filter(t=>t.title.includes(q)||t.keys.some(k=>k.toLowerCase().includes(q))||(t.concept||'').toLowerCase().includes(q));
+  return TOPICS.filter(t=>t.title.toLowerCase().includes(q)||t.keys.some(k=>k.toLowerCase().includes(q))||(t.concept||'').toLowerCase().includes(q));
 }
 
 function renderNav(){
@@ -1686,7 +1703,7 @@ function renderMain(){
   main.scrollTop=0;
   if(window.matchMedia('(max-width:760px)').matches){const top=main.getBoundingClientRect().top+window.scrollY-44;if(window.scrollY>top||window._picked)window.scrollTo({top});}
   window._picked=true;
-  bindContent();renderNav();
+  bindContent();renderNav();bindNav();
 }
 
 function renderWelcome(){
@@ -1712,6 +1729,8 @@ function renderQuiz(main){
   const fq=getFilteredQ();
   const done=Object.keys(quizState).length;
   const correct=Object.values(quizState).filter(s=>s.correct===true).length;
+  const mcDone=Object.values(quizState).filter(s=>s.chosen!=null).length; // 正確率只算選擇題
+  const pct=mcDone>0?Math.round(correct/mcDone*100):0;
   const topics=[...new Set(QUESTIONS.map(q=>q.topic))];
   const typeMap={all:'全部類型',mc:'選擇題',calc:'計算題',exp:'解釋題'};
   const tbCls={mc:'tb-mc',calc:'tb-calc',exp:'tb-exp'};
@@ -1726,11 +1745,11 @@ function renderQuiz(main){
     const mc=QUESTIONS.filter(q=>q.type==='mc').length;
     const calc=QUESTIONS.filter(q=>q.type==='calc').length;
     const exp=QUESTIONS.filter(q=>q.type==='exp').length;
-    rightH=`<div class="quiz-home"><div class="qh-title">考試練習</div><div class="qh-desc">題目參照成大醫學院進階生物統計考試風格，涵蓋選擇題（觀念辨析）、計算題（步驟推導）與解釋題（研究批判）。<br><br>選擇題：點選選項後即顯示答對/錯及詳解。計算/解釋題：點選「顯示詳解」展開完整步驟。點選左側題目開始作答。</div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${mc}</div><div class="qh-label">選擇題</div></div><div class="qh-card"><div class="qh-num">${calc}</div><div class="qh-label">計算題</div></div><div class="qh-card"><div class="qh-num">${exp}</div><div class="qh-label">解釋題</div></div></div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${done}</div><div class="qh-label">已作答</div></div><div class="qh-card"><div class="qh-num">${correct}</div><div class="qh-label">答對</div></div><div class="qh-card"><div class="qh-num">${done>0?Math.round(correct/done*100):0}%</div><div class="qh-label">選擇題正確率</div></div></div><button class="reset-btn" id="reset-quiz">重置所有作答記錄</button></div>`;
+    rightH=`<div class="quiz-home"><div class="qh-title">考試練習</div><div class="qh-desc">題目參照成大醫學院進階生物統計考試風格，涵蓋選擇題（觀念辨析）、計算題（步驟推導）與解釋題（研究批判）。<br><br>選擇題：點選選項後即顯示答對/錯及詳解。計算/解釋題：點選「顯示詳解」展開完整步驟。點選左側題目開始作答。</div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${mc}</div><div class="qh-label">選擇題</div></div><div class="qh-card"><div class="qh-num">${calc}</div><div class="qh-label">計算題</div></div><div class="qh-card"><div class="qh-num">${exp}</div><div class="qh-label">解釋題</div></div></div><div class="qh-grid"><div class="qh-card"><div class="qh-num">${done}</div><div class="qh-label">已作答</div></div><div class="qh-card"><div class="qh-num">${correct}</div><div class="qh-label">答對</div></div><div class="qh-card"><div class="qh-num">${pct}%</div><div class="qh-label">選擇題正確率</div></div></div><button class="reset-btn" id="reset-quiz">重置所有作答記錄</button></div>`;
   } else {
     rightH=renderQuestion(fq);
   }
-  main.innerHTML=`<div class="quiz-wrap"><div class="quiz-left"><div class="quiz-filter"><label>題型</label><select id="qf-type">${Object.entries(typeMap).map(([v,l])=>`<option value="${v}"${qFilter.type===v?' selected':''}>${l}</option>`).join('')}</select><label>主題</label><select id="qf-topic"><option value="all"${qFilter.topic==='all'?' selected':''}>全部主題</option>${topics.map(t=>`<option value="${t}"${qFilter.topic===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="quiz-stats"><span><span class="stat-num">${done}</span> 已答</span><span><span class="stat-num">${correct}</span> 答對</span><span><span class="stat-num">${done>0?Math.round(correct/done*100):0}%</span></span></div><div class="q-list">${qListH}</div></div><div class="quiz-right">${rightH}</div></div>`;
+  main.innerHTML=`<div class="quiz-wrap"><div class="quiz-left"><div class="quiz-filter"><label>題型</label><select id="qf-type">${Object.entries(typeMap).map(([v,l])=>`<option value="${v}"${qFilter.type===v?' selected':''}>${l}</option>`).join('')}</select><label>主題</label><select id="qf-topic"><option value="all"${qFilter.topic==='all'?' selected':''}>全部主題</option>${topics.map(t=>`<option value="${t}"${qFilter.topic===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="quiz-stats"><span><span class="stat-num">${done}</span> 已答</span><span><span class="stat-num">${correct}</span> 答對</span><span title="選擇題正確率"><span class="stat-num">${pct}%</span></span></div><div class="q-list">${qListH}</div></div><div class="quiz-right">${rightH}</div></div>`;
   bindQuiz(fq);
 }
 
@@ -1748,10 +1767,10 @@ function renderQuestion(fq){
       return`<button class="${cls}"${answered?' disabled':''} data-opt="${i}"><span class="opt-label">${['A','B','C','D'][i]}.</span>${esc(opt)}</button>`;
     }).join('')}</div>${answered?`<div class="explain-box"><div class="explain-label">詳解</div>${esc(q.explain)}</div>`:''}`;
   } else {
-    body=`${q.sub?`<div class="q-sub">${esc(q.sub).replace(/\n/g,'<br>')}</div>`:''}<button class="answer-btn" id="show-ans">顯示詳解</button><div class="answer-box" id="ans-box"><div class="ans-label">詳解</div><div class="calc-step">${esc(q.ans).replace(/\n/g,'<br>')}</div></div>`;
+    body=`${q.sub?`<div class="q-sub">${esc(q.sub).replace(/\n/g,'<br>')}</div>`:''}<button class="answer-btn" id="show-ans">顯示詳解</button><div class="answer-box" id="ans-box"><div class="ans-label">詳解</div><div class="calc-step">${fmtQ(q.ans)}</div></div>`;
   }
   return`<div class="q-header"><span class="${tbCls[q.type]}" style="padding:2px 8px;font-size:11px">${tbL[q.type]}</span><span style="font-size:11px;padding:2px 8px;border-radius:4px;background:#f1f0ec;color:#374151">${esc(q.topic)}</span><span style="font-size:12px;color:var(--light)">${esc(q.diff)}</span></div>
-  <div class="q-text">${esc(q.q).replace(/\n/g,'<br>')}</div>
+  <div class="q-text">${fmtQ(q.q)}</div>
   ${body}
   <div class="q-nav">
     ${ci>0?`<button id="q-prev">← 上一題</button>`:''}
@@ -1762,10 +1781,11 @@ function renderQuestion(fq){
 
 // ── BIND ───────────────────────────────────────────────────
 function bindNav(){
-  document.querySelectorAll('[data-cat]').forEach(btn=>{
+  // 只綁側欄：內文的相關主題／上下頁由 bindContent 綁，兩邊都綁會觸發兩次
+  document.querySelectorAll('#nav [data-cat]').forEach(btn=>{
     btn.addEventListener('click',()=>{const c=btn.dataset.cat;expanded.has(c)?expanded.delete(c):expanded.add(c);renderNav();bindNav();});
   });
-  document.querySelectorAll('[data-topic]').forEach(btn=>{
+  document.querySelectorAll('#nav [data-topic]').forEach(btn=>{
     btn.addEventListener('click',()=>{const id=btn.dataset.topic;if(!expanded.has(T[id].cat))expanded.add(T[id].cat);selId=id;activeTab='concept';visited.add(id);saveV();renderMain();});
   });
 }
@@ -1824,7 +1844,7 @@ document.getElementById('search').addEventListener('input',e=>{
 });
 
 // Init
-renderNav();renderMain();bindNav();
+renderMain(); // 內含 renderNav()+bindNav()；原本這裡再綁一次，分類標題會切換兩次＝點了沒反應
 </script>
 </body>
 </html>
