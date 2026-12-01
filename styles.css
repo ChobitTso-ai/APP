@@ -301,8 +301,6 @@ svg.ic {
   display: flex; flex-direction: column; gap: 10px;
   box-shadow: var(--shadow);
   min-width: 0;
-  /* 補滿最後一排用：--f4 是四欄時跨幾欄、--f2 是兩欄時跨幾欄（app.js 算好） */
-  grid-column: span var(--f4, 1);
 }
 .app-card { cursor: pointer; transition: transform .2s, box-shadow .2s; }
 .app-card:hover { transform: translateY(-3px); }
@@ -507,7 +505,6 @@ svg.ic {
 /* ===== 響應式 ===== */
 @media (max-width: 900px) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile { grid-column: span var(--f2, 1); }
   .tile.feature { grid-column: span 2; }
   .install-btn span { display: none; }
   .install-btn { padding: 10px; }

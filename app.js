@@ -202,11 +202,7 @@ function render() {
     if (statsState === 'loading' || statsState === 'ok') tiles.push(makeStatTile());
   }
   rest.forEach((a) => tiles.push(makeCard(a)));
-  if (wipCount) {
-    const soon = makeSoonTile(wipCount);
-    fillLastRow(soon, tiles.length - (bento ? 1 : 0), bento);
-    tiles.push(soon);
-  }
+  if (wipCount) tiles.push(makeSoonTile(wipCount)); // 只佔一格（使用者要求，不再拉寬補滿整排）
   if (view === 'fav' && !apps.length && !q) tiles.push(makeEmptyFav());
   tiles.forEach((t) => appGroups.appendChild(t));
 
@@ -258,22 +254,6 @@ function pickFeature(apps) {
   return apps.find((a) => slugOf(a) && slugOf(a) === hot)
       || apps.find((a) => slugOf(a) && slugOf(a) === NEWEST_SLUG)
       || apps[0];
-}
-
-/* 最後一排補滿：建置中那格往右延伸到排尾，畫面不留空洞。
-   small = 主角格之外的一般磚塊數量（造訪格也算一格）。
-   四欄：主角格佔左邊 2×2，右邊兩欄先吃掉 4 格，之後每排 4 格；兩欄：主角格獨佔兩排。 */
-function fillLastRow(tile, small, bento) {
-  let f4, f2;
-  if (bento) {
-    if (small >= 4) f4 = 4 - ((small - 4) % 4);
-    else f4 = (4 - small) === 2 ? 2 : 1;
-  } else {
-    f4 = 4 - (small % 4);
-  }
-  f2 = 2 - (small % 2);
-  tile.style.setProperty('--f4', f4);
-  tile.style.setProperty('--f2', f2);
 }
 
 function makeCard(app, { feature = false } = {}) {

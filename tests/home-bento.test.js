@@ -38,14 +38,15 @@ async function newCtx(browser, { stats = STATS, opts = {}, prefs = {}, init } = 
 const featureSlug = p => p.$eval('.tile.feature .app-hits', e => e.dataset.slug);
 const shown = (p, sel) => p.$eval(sel, e => getComputedStyle(e).display !== 'none').catch(() => false);
 
-/* 最後一排有沒有空洞：每一列的磚塊寬度加總要等於整列 */
+/* 中間有沒有空洞：除了最後一排，每一列的磚塊寬度加總要等於整列
+   （建置中那格只佔一格，最後一排可以沒排滿） */
 const holes = p => p.evaluate(() => {
   const g = document.getElementById('appGroups');
   const gr = g.getBoundingClientRect();
   const tiles = [...g.children].map(t => t.getBoundingClientRect());
   const tops = [...new Set(tiles.map(r => Math.round(r.top)))].sort((a, b) => a - b);
   const bad = [];
-  tops.forEach(t => {
+  tops.slice(0, -1).forEach(t => {
     // 主角格跨兩列：凡是蓋到這一列的磚塊都算進來
     const covering = tiles.filter(r => r.top <= t + 1 && r.bottom > t + 2);
     const w = covering.reduce((s, r) => s + r.width, 0);
@@ -68,7 +69,11 @@ const holes = p => p.evaluate(() => {
     ok('造訪格顯示 1,284', (await page.$eval('#statVisits', e => e.textContent)) === '1,284');
     ok('建置中合併成一格「1 個工具建置中」',
        (await page.$$('.tile.wip')).length === 1 && /1 個工具建置中/.test(await page.$eval('.tile.wip', e => e.textContent)));
-    ok('每一排都補滿、沒有空洞', (await holes(page)).length === 0, (await holes(page)).join('; ') || '無空洞');
+    ok('除了最後一排都排滿、中間沒有空洞', (await holes(page)).length === 0, (await holes(page)).join('; ') || '無空洞');
+    const w = await page.evaluate(() => ({
+      wip: document.querySelector('.tile.wip').getBoundingClientRect().width,
+      app: document.querySelector('.tile.app-card:not(.wip):not(.feature)').getBoundingClientRect().width }));
+    ok('建置中只佔一格（跟一般磚塊一樣寬）', Math.abs(w.wip - w.app) < 1, `${Math.round(w.wip)} / ${Math.round(w.app)}`);
     ok('線條圖示：主角格是 <svg>', !!(await page.$('.tile.feature .app-icon svg')));
     ok('記住最多人用的 App（下次統計回來前先用）',
        await page.evaluate(() => localStorage.getItem('nckuh_endo_hot')) === 'case-marker');
@@ -211,7 +216,11 @@ const holes = p => p.evaluate(() => {
     ok('頁面沒有橫向捲動', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     ok('四顆篩選鈕都在畫面內',
        await page.$eval('#viewSeg', s => s.scrollWidth <= s.clientWidth + 1));
-    ok('手機兩欄也沒有空洞', (await holes(page)).length === 0, (await holes(page)).join('; ') || '無空洞');
+    ok('手機兩欄中間也沒有空洞', (await holes(page)).length === 0, (await holes(page)).join('; ') || '無空洞');
+    const mw = await page.evaluate(() => ({
+      wip: document.querySelector('.tile.wip').getBoundingClientRect().width,
+      app: document.querySelector('.tile.app-card:not(.wip):not(.feature)').getBoundingClientRect().width }));
+    ok('手機上建置中也只佔一格', Math.abs(mw.wip - mw.app) < 1, `${Math.round(mw.wip)} / ${Math.round(mw.app)}`);
     await page.click('#installTipGo');
     ok('預設選 iPhone 分頁', await page.$eval('.plat-tabs [aria-selected=true]', b => b.dataset.plat) === 'ios');
     ok('Safari 不顯示 LINE 警告', !(await shown(page, '#inAppWarn')));
