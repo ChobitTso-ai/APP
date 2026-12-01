@@ -261,7 +261,7 @@ const holes = p => p.evaluate(() => {
     ok('開啟圓鈕不是亮白', lum.open < 0.1, lum.open.toFixed(3));
     ok('頁面底色是深色', lum.body < 0.02, lum.body.toFixed(3));
     const ics = await page.$$eval('.tile.app-card:not(.wip)', ts => ts.map(t => t.dataset.ic));
-    ok('每張磚塊都帶色系代號', ics.length === 8 && ics.every(Boolean), ics.join(','));
+    ok('每張磚塊都帶色系代號', ics.length === 8 && ics.every(Boolean) && !ics.includes('emoji'), ics.join(','));
     const colors = await page.$$eval('.tile.app-card:not(.wip):not(.feature) .app-icon', es => es.map(e => getComputedStyle(e).color));
     ok('各 App 圖示顏色不同', new Set(colors).size === colors.length, colors.length + ' 種');
     await ctx.close();

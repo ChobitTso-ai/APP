@@ -29,7 +29,7 @@ docs/SHORTLINK_SETUP.md       縮網址後端設定步驟；後端程式碼 docs
   `{ name:'工具名', desc:'一句話說明', icon:'camera', url:'apps/<slug>/index.html', added:'YYYY-MM-DD', updated:'YYYY-MM-DD' }`
   （`icon` 填 `index.html` 裡 `<symbol id="i-代號">` 的代號＝雙色調線條圖示〔線條＋`fill-opacity=".2"` 淡色填塊〕；
   填 emoji 也照樣顯示。**每個代號一個色系**：磚塊帶 `data-ic="代號"`，`styles.css` 的
-  `[data-ic="camera"]{--ic:var(--teal)…}` 對應顏色〔camera 青、poll 紫、aid 珊瑚紅、pdf 藍、slides 琥珀、figure 綠、qr 玫瑰〕，
+  `[data-ic="camera"]{--ic:var(--teal)…}` 對應顏色〔camera 青、poll 紫、aid 珊瑚紅、pdf 藍、slides 琥珀、figure 綠、qr 玫瑰、stats 海藍〔`--ocean`〕〕，
   沒對到的用主色；新圖示要在那裡補一行。圖示裡要蓋住後方線條的實心區塊用 `style="fill:var(--ic-bg)"`。
   深色模式的主角格／造訪格／開啟圓鈕都是深色 token——**不要再反白**，使用者回報過整片亮白很刺眼、看不到其他卡片，
   `home-bento` 有量亮度擋著。

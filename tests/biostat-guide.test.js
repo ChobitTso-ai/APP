@@ -252,6 +252,7 @@ const topicCount = p => p.$$eval('#nav .topic-btn', a => a.length);
     ok('首頁有「生物統計學習導覽」卡片', !!card);
     if (card) {
       ok('放在「手機」分類', /手機/.test(await card.textContent()));
+      ok('卡片圖示是線條統計圖示（不是 emoji）', !!(await card.$('.app-icon svg use[href="#i-stats"]')) && await card.getAttribute('data-ic') === 'stats');
       const [np] = await Promise.all([h.waitForEvent('page'), card.click({ force: true })]);
       await np.waitForLoadState('domcontentloaded');
       ok('點卡片開新分頁到工具頁', /apps\/biostat-guide\/index\.html/.test(np.url()), np.url().replace(BASE, ''));
