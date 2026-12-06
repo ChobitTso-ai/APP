@@ -1,0 +1,11 @@
+{
+  "name": "tkyworks-app-tools",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./tkyworks-dist",
+    "html_handling": "auto-trailing-slash"
+  },
+  "build": {
+    "command": "node scripts/build-tkyworks-app.mjs"
+  }
+}
