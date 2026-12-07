@@ -14,6 +14,7 @@ const VISITOR_KEY = 'nckuh_endo_vid';
 
 /* ---- 這台裝置的偏好（只存在這個瀏覽器，不上傳）---- */
 const FAV_KEY = 'nckuh_endo_favs';            // 我的最愛：App 代號陣列（JSON），依加入順序
+const STATS_CACHE_KEY = 'nckuh_endo_stats';    // 上次成功拿到的公開數字（造訪人次＋各 App 瀏覽次數＋時間）：統計連不上時顯示它
 const HOT_KEY = 'nckuh_endo_hot';             // 上次統計的最多人用 App：統計回來前先用它排版，避免畫面跳動
 const TIP_OFF_KEY = 'nckuh_endo_a2hs_tip_off'; // 「加到主畫面」提示列已關閉
 const FAVHINT_OFF_KEY = 'nckuh_endo_favhint_off'; // 「怎麼用我的最愛」提示已關閉
@@ -90,8 +91,10 @@ const installSheet = $('installSheet');
 
 /* ---- 畫面狀態 ---- */
 let view = 'all';            // 'all' | 'mobile' | 'desktop' | 'fav'
-let latestStats = null;      // 最近一次拿到的統計數字
-let statsState = STATS_ENDPOINT ? 'loading' : 'off'; // 'loading' | 'ok' | 'fail' | 'off'
+let latestStats = null;      // 目前顯示的統計數字（剛拿到的，或上次存下來的）
+let statsAt = 0;             // 上面那份數字是什麼時候拿到的（ms）
+let statsState = STATS_ENDPOINT ? 'loading' : 'off'; // 'loading' | 'ok' | 'stale'（連不上、顯示上次的）| 'fail'（連不上也沒有上次的）| 'off'
+loadStatsCache();
 let deferredPrompt = null;   // Android／電腦版 Chrome 的「安裝」事件，留著給一鍵安裝用
 
 /* ---- 小工具：localStorage 可能被擋（無痕、清除資料），一律包 try ---- */
@@ -199,7 +202,7 @@ function render() {
     const feat = pickFeature(apps);
     tiles.push(makeCard(feat, { feature: true }));
     rest = apps.filter((a) => a !== feat);
-    if (statsState === 'loading' || statsState === 'ok') tiles.push(makeStatTile());
+    if (statsState === 'loading' || statsState === 'ok' || statsState === 'stale') tiles.push(makeStatTile());
   }
   rest.forEach((a) => tiles.push(makeCard(a)));
   if (wipCount) tiles.push(makeSoonTile(wipCount)); // 只佔一格（使用者要求，不再拉寬補滿整排）
@@ -314,7 +317,11 @@ function makeStatTile() {
   t.className = 'tile stat';
   t.id = 'statsBar';
   const v = latestStats ? Number(latestStats.visits || 0).toLocaleString('zh-Hant') : '–';
-  t.innerHTML = `<span class="k">首頁造訪</span><span class="v" id="statVisits">${v}</span><span class="s">人次</span>`;
+  // 連不上統計時顯示上次的數字，並註明是什麼時候的
+  const note = statsState === 'stale' && statsAt
+    ? `<span class="s stale" title="統計暫時連不上，顯示上次成功取得的數字">上次更新 ${escapeHtml(fmtWhen(statsAt))}</span>`
+    : '';
+  t.innerHTML = `<span class="k">首頁造訪</span><span class="v" id="statVisits">${v}</span><span class="s">人次</span>${note}`;
   return t;
 }
 
@@ -595,7 +602,8 @@ function statsCall(params) {
       delete window[cbName];
       script.remove();
     };
-    const timer = setTimeout(() => { cleanup(); resolve(null); }, 8000);
+    // Apps Script 冷啟動＋試算表寫入有時要好幾秒；8 秒常被切掉，放寬到 15 秒
+    const timer = setTimeout(() => { cleanup(); resolve(null); }, 15000);
 
     window[cbName] = (data) => { cleanup(); resolve(data); };
     script.onerror = () => { cleanup(); resolve(null); };
@@ -652,14 +660,38 @@ function currentHotSlug() {
 
 function applyStats(data) {
   if (!data || data.error) {
-    if (statsState === 'loading') { statsState = 'fail'; if (!portal.hidden) render(); }
+    // 第一次就失敗：有上次的數字就照樣顯示（標「上次更新」），完全沒有才拿掉
+    if (statsState === 'loading') {
+      statsState = latestStats ? 'stale' : 'fail';
+      if (!portal.hidden) render();
+    }
     return;
   }
-  latestStats = data;
+  latestStats = { visits: data.visits, apps: data.apps || {} };
+  statsAt = Date.now();
   statsState = 'ok';
+  writePref(STATS_CACHE_KEY, JSON.stringify({ at: statsAt, visits: latestStats.visits, apps: latestStats.apps }));
   const hot = currentHotSlug();
   if (hot) writePref(HOT_KEY, hot);
   if (!portal.hidden) render();
+}
+
+/* 讀回上次存下的數字：先顯示，統計回來再換成最新的（也省得每次開頁面數字都慢一拍才出現） */
+function loadStatsCache() {
+  if (!STATS_ENDPOINT) return;
+  try {
+    const c = JSON.parse(readPref(STATS_CACHE_KEY) || 'null');
+    if (c && typeof c.visits === 'number' && c.apps && typeof c.apps === 'object') {
+      latestStats = { visits: c.visits, apps: c.apps };
+      statsAt = Number(c.at) || 0;
+    }
+  } catch {}
+}
+
+function fmtWhen(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /* 把統計數字填進各張卡片（首頁只公開造訪人次與各 App 瀏覽次數） */
@@ -685,7 +717,12 @@ function fillHits() {
 
 function trackVisit() {
   const v = getVisitor();
-  statsCall({ event: 'visit', new: v.isNew ? '1' : '0', uid: v.id }).then(applyStats);
+  statsCall({ event: 'visit', new: v.isNew ? '1' : '0', uid: v.id }).then((d) => {
+    if (d && !d.error) return applyStats(d);
+    // 失敗再試一次，但改用不帶 event 的唯讀請求：前一次可能其實有記到、只是回得太慢，
+    // 再送一次 visit 會重複計算
+    return statsCall({}).then(applyStats);
+  });
 }
 function trackLogin() {
   statsCall({ event: 'login', uid: getVisitor().id }).then((d) => { if (d) applyStats(d); });

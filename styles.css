@@ -413,6 +413,7 @@ svg.ic {
 /* 造訪數格 */
 .tile.stat { background: var(--stat-bg); color: var(--stat-ink); }
 .stat .k, .stat .s { font-size: 13.5px; opacity: .85; }
+.stat .s.stale { font-size: 12px; opacity: .75; }
 .stat .v { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; margin-top: auto; font-variant-numeric: tabular-nums; color: var(--stat-num); }
 
 /* 建置中（合併成一格） */

@@ -11,12 +11,18 @@ const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/
 const LINE = IOS.replace('Safari/604.1', 'Safari Line/14.0.0');
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IOS };
 
-async function newCtx(browser, { stats = STATS, opts = {}, prefs = {}, init } = {}){
+/* stats：物件＝每次都回它；null＝一律連不上；函式＝依請求參數決定（回 null 代表這次連不上）
+   seen：有給的話，記下每次送出的參數（不含 callback） */
+async function newCtx(browser, { stats = STATS, opts = {}, prefs = {}, init, seen } = {}){
   const ctx = await browser.newContext(opts);
+  let live = false; // 第一次載入（清 localStorage 之前）不算
   await ctx.route('https://script.google.com/**', async route => {
-    if (!stats) return route.abort();
-    const cb = new URL(route.request().url()).searchParams.get('callback');
-    await route.fulfill({ contentType: 'text/javascript', body: `${cb}(${JSON.stringify(stats)});` });
+    const u = new URL(route.request().url());
+    const params = Object.fromEntries([...u.searchParams].filter(([k]) => k !== 'callback'));
+    if (live && seen) seen.push(params);
+    const data = typeof stats === 'function' ? stats(params) : stats;
+    if (!data) return route.abort();
+    await route.fulfill({ contentType: 'text/javascript', body: `${u.searchParams.get('callback')}(${JSON.stringify(data)});` });
   });
   // 開啟 App 的新分頁不用真的載入工具（它們有自己的測試）
   await ctx.route('**/apps/**', r => r.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }));
@@ -29,6 +35,7 @@ async function newCtx(browser, { stats = STATS, opts = {}, prefs = {}, init } = 
     localStorage.setItem('nckuh_endo_authed', '1');
     Object.entries(p).forEach(([k, v]) => localStorage.setItem(k, v));
   }, prefs);
+  live = true;
   await page.reload();
   await page.waitForSelector('.app-card');
   await page.waitForTimeout(stats ? 500 : 900);
@@ -125,6 +132,62 @@ const holes = p => p.evaluate(() => {
     const r = await newCtx(browser, { stats: null, prefs: { nckuh_endo_hot: 'pdf-toolbox' }, opts: { viewport: { width: 1280, height: 900 } } });
     ok('有記住上次最多人用的 → 先用它當主角格', await featureSlug(r.page) === 'pdf-toolbox');
     await r.ctx.close();
+  }
+
+  /* ───────── 二之二、連不上時顯示上次的數字（使用者回報「看不到人次」）───────── */
+  {
+    const desk = { viewport: { width: 1280, height: 900 } };
+    console.log('— 統計成功 → 存下這次的數字 —');
+    {
+      const { ctx, page } = await newCtx(browser, { opts: desk });
+      const c = await page.evaluate(() => JSON.parse(localStorage.getItem('nckuh_endo_stats') || 'null'));
+      ok('存了造訪人次與各 App 次數', c && c.visits === 1284 && c.apps['pdf-toolbox'] === 96, JSON.stringify(c).slice(0, 80));
+      ok('有記錄時間', c && Math.abs(Date.now() - c.at) < 60000);
+      ok('正常時不顯示「上次更新」', !(await page.$('#statsBar .stale')));
+      await ctx.close();
+    }
+
+    console.log('— 統計連不上、但有上次的數字 —');
+    const at = new Date(2026, 11, 2, 14, 30).getTime();
+    const cache = JSON.stringify({ at, visits: 999, apps: { 'case-marker': 50, 'pdf-toolbox': 70 } });
+    {
+      const { ctx, page } = await newCtx(browser, { stats: null, opts: desk, prefs: { nckuh_endo_stats: cache } });
+      ok('造訪格還在', !!(await page.$('#statsBar')));
+      ok('顯示上次的人次 999', (await page.$eval('#statVisits', e => e.textContent)) === '999');
+      const note = await page.$eval('#statsBar', e => e.textContent);
+      ok('註明「上次更新」與時間', /上次更新 12\/2 14:30/.test(note), note.replace(/\s+/g, ' '));
+      ok('各 App 也顯示上次的瀏覽次數', /瀏覽\s*50\s*次/.test(await page.$eval('.app-hits[data-slug=case-marker]', e => e.textContent)));
+      ok('主角格用上次最多人用的', await featureSlug(page) === 'pdf-toolbox');
+      ok('中間沒有空洞', (await holes(page)).length === 0, (await holes(page)).join('; ') || '無空洞');
+      await ctx.close();
+    }
+
+    console.log('— 有上次的數字、這次也連得上 → 換成最新的 —');
+    {
+      const { ctx, page } = await newCtx(browser, { opts: desk, prefs: { nckuh_endo_stats: cache } });
+      ok('人次換成最新的 1,284', (await page.$eval('#statVisits', e => e.textContent)) === '1,284');
+      ok('不顯示「上次更新」', !(await page.$('#statsBar .stale')));
+      await ctx.close();
+    }
+
+    console.log('— 第一次逾時 → 用唯讀請求重試，不重複計數 —');
+    {
+      const seen = [];
+      const { ctx, page } = await newCtx(browser, { opts: desk, seen,
+        stats: (q) => q.event === 'visit' ? null : STATS });
+      await page.waitForTimeout(500);
+      ok('重試成功，顯示最新人次', (await page.$eval('#statVisits', e => e.textContent)) === '1,284');
+      ok('visit 只送了一次', seen.filter(q => q.event === 'visit').length === 1, JSON.stringify(seen));
+      ok('重試那次不帶 event（只讀、不加一）', seen.some(q => !q.event));
+      await ctx.close();
+    }
+
+    console.log('— 存的資料壞掉 —');
+    {
+      const { ctx, page } = await newCtx(browser, { stats: null, opts: desk, prefs: { nckuh_endo_stats: '{壞掉' } });
+      ok('首頁照常、沒有造訪格', (await page.$$('.app-card')).length > 0 && !(await page.$('#statsBar')));
+      await ctx.close();
+    }
   }
 
   /* ───────── 三、我的最愛 ───────── */
